@@ -22,6 +22,7 @@ import { fieldEnvelope, validateField, type FieldEnvelope } from "./protocol"
 import { interceptSubmit } from "../forms/intercept"
 import { resolveControl } from "../forms/presentation"
 import type { FormCaptureOptions, FormCaptureResult, DecisionToken } from "../types"
+import { ElementBase } from "../element_base"
 
 export const FIELD_ALREADY_DEFINED_CODE = "OVERTURO_FIELD_ELEMENT_ALREADY_DEFINED"
 
@@ -53,7 +54,7 @@ interface PendingCapture {
   reject: (error: Error) => void
 }
 
-export class ConsentFieldElement extends HTMLElement {
+export class ConsentFieldElement extends ElementBase {
   static formAssociated = true
   static observedAttributes = ["flow", "purposes", "locale", "theme", "name", "appearance", "publishable-key", "base-url"]
 

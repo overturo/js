@@ -11,6 +11,7 @@
 import { validate, type Envelope } from "../postmessage_v2"
 import { MESSAGE_TYPES_V2, isForeignEnvelope } from "../constants"
 import type { DecisionMode } from "../types"
+import { ElementBase } from "../element_base"
 
 export const ELEMENT_NAME = "overturo-decision"
 export const ALREADY_DEFINED_CODE = "OVERTURO_ELEMENT_ALREADY_DEFINED"
@@ -29,7 +30,7 @@ export const ALREADY_DEFINED_CODE = "OVERTURO_ELEMENT_ALREADY_DEFINED"
  *   `decision:error`     — `detail` is the ERROR payload
  *   `decision:deadline`  — `detail` is the DEADLINE payload
  */
-export class DecisionElement extends HTMLElement {
+export class DecisionElement extends ElementBase {
   static observedAttributes = ["token", "mode", "theme", "flow-base-url"]
 
   #shadow: ShadowRoot

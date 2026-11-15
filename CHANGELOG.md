@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.5.2] - 2026-11-15
+### Fixed
+- The package loads where there is no DOM. `@overturo/js` and `@overturo/js/field` each define a custom element, and a class that extends `HTMLElement` is evaluated when its module loads, so importing either entry on a server or in a Node test threw `ReferenceError: HTMLElement is not defined` (the registry install walk's entry-import leg found it). The elements now extend `HTMLElement` only when the host has one and are not registered otherwise; the public surface is unchanged.
+
 ## [1.5.1] - 2026-10-26
 ### Changed
 - The build runs under npm (`yarn.lock` removed); the public repository carries its own release workflow and publishes to npm with a trusted publisher. Vendored fixtures refreshed. No API change.
