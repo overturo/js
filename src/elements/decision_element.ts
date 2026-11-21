@@ -12,6 +12,7 @@ import { validate, type Envelope } from "../postmessage_v2"
 import { MESSAGE_TYPES_V2, isForeignEnvelope } from "../constants"
 import type { DecisionMode } from "../types"
 import { ElementBase } from "../element_base"
+import { withLocale } from "../locale"
 
 export const ELEMENT_NAME = "overturo-decision"
 export const ALREADY_DEFINED_CODE = "OVERTURO_ELEMENT_ALREADY_DEFINED"
@@ -91,7 +92,8 @@ export class DecisionElement extends ElementBase {
     // to the surface's default — no client-side validation needed.
     const themeAttr = this.getAttribute("theme")
     const baseUrl = `${flowBaseUrl.replace(/\/+$/, "")}/decisions/${token}/embed`
-    const url = themeAttr ? `${baseUrl}?theme=${encodeURIComponent(themeAttr)}` : baseUrl
+    // The `locale` attribute, else the host page's `<html lang>`.
+    const url = withLocale(themeAttr ? `${baseUrl}?theme=${encodeURIComponent(themeAttr)}` : baseUrl, this.getAttribute("locale") ?? undefined)
     const expectedOrigin = new URL(url).origin
 
     const iframe = document.createElement("iframe")

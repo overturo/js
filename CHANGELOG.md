@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.0] - 2026-11-21
+### Added
+- A decision opens in a language: `locale` on `createEmbed`, the popup options, `decisions.url()` and the `<overturo-decision>` element (a `locale` attribute). When none is given the host page's `<html lang>` is passed. It selects among the flow's languages: a flow is never shown in a language it lacks, and a language it lacks opens it by the person's browser languages, then the flow's own.
+- `FlowDisclosures.languages` (`discover()`): the languages a flow can be shown in, each named in itself (`FlowDisclosureLanguage`).
+
+
 ## [1.5.2] - 2026-11-15
 ### Fixed
 - The package loads where there is no DOM. `@overturo/js` and `@overturo/js/field` each define a custom element, and a class that extends `HTMLElement` is evaluated when its module loads, so importing either entry on a server or in a Node test threw `ReferenceError: HTMLElement is not defined` (the registry install walk's entry-import leg found it). The elements now extend `HTMLElement` only when the host has one and are not registered otherwise; the public surface is unchanged.

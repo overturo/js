@@ -147,6 +147,13 @@ export interface ConsentResult {
 export interface EmbedOptions {
   /** Session token from createSession(). */
   sessionToken: string
+  /**
+   * The language to open the decision in (a tag such as "fr" or "pt-BR").
+   * Defaults to the host page's `<html lang>`. It selects among the flow's
+   * languages; a language the flow lacks opens it by the person's browser
+   * languages, else the flow's own.
+   */
+  locale?: string
   /** Container element or CSS selector for the iframe. */
   container: string | HTMLElement
   /** Style overrides for the iframe. */
@@ -197,6 +204,13 @@ export interface EmbedHandle {
 export interface PopupOptions {
   /** Session token from createSession(). */
   sessionToken: string
+  /**
+   * The language to open the decision in (a tag such as "fr" or "pt-BR").
+   * Defaults to the host page's `<html lang>`. It selects among the flow's
+   * languages; a language the flow lacks opens it by the person's browser
+   * languages, else the flow's own.
+   */
+  locale?: string
   /** Called when the flow completes. Receives kind and outcome payload. */
   onComplete?: (kind: DecisionKind, payload: DecisionPayload) => void
   /** Called when the flow is cancelled. */
@@ -778,6 +792,18 @@ export interface FlowDisclosures {
     fallback: "en"
   }
   revision: string
+  /**
+   * The languages the decision screen can be shown in for this flow, each
+   * named in itself. A requested `locale` selects among them; the flow is
+   * never shown in another.
+   */
+  languages: FlowDisclosureLanguage[]
+}
+
+/** A language a flow can be shown in: its tag (`"fr"`, `"pt-BR"`) and its name in itself. */
+export interface FlowDisclosureLanguage {
+  tag: string
+  name: string
 }
 
 /**

@@ -28,6 +28,7 @@ import type {
   DecisionMode,
   FlowDisclosures,
 } from "./types"
+import { withLocale } from "./locale"
 
 interface DecisionsConfig {
   api: ApiClient
@@ -57,11 +58,12 @@ export class Decisions implements DecisionsNamespace {
   /**
    * Returns the canonical decisions URL for a token. `mode="embed"`
    * gets the `/embed` suffix; `popup` and `redirect` use the bare
-   * path (the server-rendered page handles both).
+   * path (the server-rendered page handles both). `locale` (default: the
+   * host page's `<html lang>`) selects among the flow's languages.
    */
-  url(opts: { token: DecisionToken; mode?: DecisionMode }): string {
+  url(opts: { token: DecisionToken; mode?: DecisionMode; locale?: string }): string {
     const tail = opts.mode === "embed" ? "/embed" : ""
-    return `${this.#flowBaseUrl}${DECISIONS_FLOW_PATH}/${opts.token}${tail}`
+    return withLocale(`${this.#flowBaseUrl}${DECISIONS_FLOW_PATH}/${opts.token}${tail}`, opts.locale)
   }
 
   /**
