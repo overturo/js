@@ -1,0 +1,209 @@
+{
+  "$comment": "The brand colour rule, case by case. A colour is accepted when its label (white or near-black, whichever contrasts more) reaches 4.5:1 against it. Where the colour is below 3:1 against the page, a button in it is drawn with an edge in the label colour. stands_out is that 3:1 test against each page surface below. Every client that applies the rule is tested against these rows; edit them by hand when the rule changes on purpose.",
+  "surfaces": {
+    "light": "#ffffff",
+    "dark": "#1e2939"
+  },
+  "cases": [
+    {
+      "hex": "#facc15",
+      "note": "yellow: near-black label; below 3:1 on the light page, so drawn with a near-black edge there",
+      "label": "#111827",
+      "refused": false,
+      "stands_out": {
+        "light": false,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#4ade80",
+      "note": "light green: as yellow",
+      "label": "#111827",
+      "refused": false,
+      "stands_out": {
+        "light": false,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#38bdf8",
+      "note": "sky blue: as yellow",
+      "label": "#111827",
+      "refused": false,
+      "stands_out": {
+        "light": false,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#fb923c",
+      "note": "orange: as yellow",
+      "label": "#111827",
+      "refused": false,
+      "stands_out": {
+        "light": false,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#1e3a8a",
+      "note": "navy: white label; below 3:1 on the dark page, so drawn with a white edge there",
+      "label": "#ffffff",
+      "refused": false,
+      "stands_out": {
+        "light": true,
+        "dark": false
+      }
+    },
+    {
+      "hex": "#ffffff",
+      "note": "white: accepted; on the light page it is an outlined button",
+      "label": "#111827",
+      "refused": false,
+      "stands_out": {
+        "light": false,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#fefefe",
+      "note": "near-white: as white",
+      "label": "#111827",
+      "refused": false,
+      "stands_out": {
+        "light": false,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#111827",
+      "note": "near-black: a white edge on the dark page",
+      "label": "#ffffff",
+      "refused": false,
+      "stands_out": {
+        "light": true,
+        "dark": false
+      }
+    },
+    {
+      "hex": "#000000",
+      "note": "black: a white edge on the dark page",
+      "label": "#ffffff",
+      "refused": false,
+      "stands_out": {
+        "light": true,
+        "dark": false
+      }
+    },
+    {
+      "hex": "#6366f1",
+      "note": "indigo: refused, white reaches only 4.47:1 and near-black less",
+      "label": "#ffffff",
+      "refused": true,
+      "stands_out": {
+        "light": true,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#8b5cf6",
+      "note": "violet: refused, white reaches only 4.23:1",
+      "label": "#ffffff",
+      "refused": true,
+      "stands_out": {
+        "light": true,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#808080",
+      "note": "mid-grey: refused, near-black reaches only 4.49:1",
+      "label": "#111827",
+      "refused": true,
+      "stands_out": {
+        "light": true,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#777777",
+      "note": "grey: refused, white reaches only 4.48:1",
+      "label": "#ffffff",
+      "refused": true,
+      "stands_out": {
+        "light": true,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#ef4444",
+      "note": "red: accepted, near-black reaches 4.71:1; stands out on both pages",
+      "label": "#111827",
+      "refused": false,
+      "stands_out": {
+        "light": true,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#dc2626",
+      "note": "dark red: white label; stands out on both pages",
+      "label": "#ffffff",
+      "refused": false,
+      "stands_out": {
+        "light": true,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#16a34a",
+      "note": "green: near-black label; stands out on both pages",
+      "label": "#111827",
+      "refused": false,
+      "stands_out": {
+        "light": true,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#0891b2",
+      "note": "cyan: near-black label; stands out on both pages",
+      "label": "#111827",
+      "refused": false,
+      "stands_out": {
+        "light": true,
+        "dark": true
+      }
+    },
+    {
+      "hex": "#0f766e",
+      "note": "teal: white label; a white edge on the dark page",
+      "label": "#ffffff",
+      "refused": false,
+      "stands_out": {
+        "light": true,
+        "dark": false
+      }
+    },
+    {
+      "hex": "#4f46e5",
+      "note": "indigo 600: white label; a white edge on the dark page",
+      "label": "#ffffff",
+      "refused": false,
+      "stands_out": {
+        "light": true,
+        "dark": false
+      }
+    },
+    {
+      "hex": "#0d3a78",
+      "note": "dark blue: white label; a white edge on the dark page",
+      "label": "#ffffff",
+      "refused": false,
+      "stands_out": {
+        "light": true,
+        "dark": false
+      }
+    }
+  ]
+}

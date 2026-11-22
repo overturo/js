@@ -1,30 +1,30 @@
 {
   "version": 1,
-  "capturedAt": "2026-10-13T05:15:56.305Z",
+  "capturedAt": "2026-11-22T16:45:33.321Z",
   "measurements": [
     {
       "label": "ESM",
       "path": "dist/index.js",
-      "rawBytes": 183109,
-      "gzBytes": 28233
+      "rawBytes": 186248,
+      "gzBytes": 29256
     },
     {
       "label": "CJS",
       "path": "dist/index.cjs",
-      "rawBytes": 184879,
-      "gzBytes": 28730
+      "rawBytes": 188062,
+      "gzBytes": 29759
     },
     {
       "label": "FIELD-ESM",
       "path": "dist/field/index.js",
-      "rawBytes": 49911,
-      "gzBytes": 9179
+      "rawBytes": 50015,
+      "gzBytes": 9212
     },
     {
       "label": "FIELD-CJS",
       "path": "dist/field/index.cjs",
-      "rawBytes": 51613,
-      "gzBytes": 9647
+      "rawBytes": 51717,
+      "gzBytes": 9681
     }
   ]
 }

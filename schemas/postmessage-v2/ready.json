@@ -26,7 +26,8 @@
       "properties": {
         "application_name": { "type": "string" },
         "logo_url": { "type": ["string", "null"] },
-        "primary_color": { "type": ["string", "null"] }
+        "primary_color": { "type": ["string", "null"] },
+        "label_color": { "type": ["string", "null"], "description": "The colour of text drawn on primary_color: white or near-black, whichever reads." }
       }
     },
     "mode": {

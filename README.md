@@ -1,5 +1,5 @@
 > **Release mirror.** This repository is a read-only snapshot of
-> `@overturo/js` 1.7.0, published from Overturo's main
+> `@overturo/js` 1.8.0, published from Overturo's main
 > development repository. Issues and pull requests are welcome here; accepted
 > changes are ported upstream and appear in the next release snapshot.
 > Security reports: see [SECURITY.md](./SECURITY.md).
@@ -237,6 +237,24 @@ The embed iframe accepts these style properties:
 | `border`       | `"none"`        | CSS border      |
 | `borderRadius` | `"0"`           | CSS border-radius |
 | `background`   | `"transparent"` | CSS background  |
+
+## A button of your own in the organisation's colour
+
+The READY message (`branding.primary_color`, `branding.label_color`) and `discover()` (`application.primaryColor`, `application.labelColor`) give the organisation's brand colour and the colour of text on it. Draw a button of your own with `brandButtonStyle`, which follows the rule Overturo's pages follow: the label is white or near-black, whichever reads, and a colour below 3:1 against your page's background gets an edge in the label colour so the button stands out.
+
+```ts
+import { brandButtonStyle } from "@overturo/js"
+
+// in onReady(payload): payload.branding.primary_color is null when the application has no brand colour
+const style = brandButtonStyle(payload.branding.primary_color, "#ffffff") // your page's background
+if (style) {
+  button.style.background = style.background
+  button.style.color = style.color
+  // the edge sits inside the button, so it never changes its size
+  button.style.outline = style.borderColor ? `2px solid ${style.borderColor}` : ""
+  button.style.outlineOffset = style.borderColor ? "-2px" : ""
+}
+```
 
 ## Error Handling
 

@@ -54,6 +54,7 @@ describe("decisions.discover (189)", () => {
     expect(result.flow.kind).toBe("consent")
     // camelCase transform of the snake_case wire keys.
     expect(result.application.primaryColor).toBe("#0b5fff")
+    expect(result.application.labelColor).toBe("#ffffff")
     expect(result.expiry.consentDurationDays).toBe(365)
     expect(result.locale.fallback).toBe("en")
     // Enum VALUES pass through unchanged (data, not keys).

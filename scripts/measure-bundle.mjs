@@ -32,7 +32,11 @@ const ROOT = resolve(import.meta.dirname, "..")
 // 202 review: the facade's field handoff and the foreign-family guard on the v2
 // listeners put the CJS build 6 bytes under 28 KB — a toolchain-sensitive margin —
 // so the budget moves to 29 KB (the delta is named in the 202 delivery report).
-const CORE_BUDGET_BYTES = 29 * 1024
+// 229: brandButtonStyle (~0.55 KB gzipped; an ESM bundler drops it unless it is
+// imported) put the CJS build 63 bytes over 29 KB, with 224/226 already in it;
+// the budget moves to 30 KB with the baseline re-measured (the delta is named in
+// the 229 delivery report).
+const CORE_BUDGET_BYTES = 30 * 1024
 // 202 D13 — the field entry (element + field-v1 validators) has its own line.
 const FIELD_BUDGET_BYTES = 10 * 1024
 const BUNDLES = [

@@ -802,6 +802,8 @@ export interface FlowDisclosures {
   application: {
     name: string
     primaryColor: string | null
+    /** The colour of text drawn on primaryColor: white or near-black, whichever reads. See brandButtonStyle. */
+    labelColor: string | null
     logoUrl: string | null
   }
   purposes: FlowDisclosurePurpose[]

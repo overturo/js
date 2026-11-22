@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.8.0] - 2026-11-22
+### Added
+- `brandButtonStyle(primaryColor, pageBackground = "#ffffff")`: how to draw a button of your own in an organisation's brand colour, by the rule Overturo's pages follow. It returns the fill, the label (white or near-black, whichever reads) and, when the colour is below 3:1 against your page's background, an edge in the label colour so the button stands out. It takes `#rrggbb` or `#rgb`, and returns `null` for anything else, including the `null` sent when an application has no brand colour. `BrandButtonStyle` is its type.
+- The READY message's `branding.label_color` and `FlowDisclosures.application.labelColor` (`discover()`): the colour of text drawn on the brand colour. Organisations can now choose light brand colours (a yellow, a light green), which Overturo shows with an edge where the page needs one.
+
 ## [1.7.0] - 2026-11-21
 ### Added
 - A decision can say the host page's mode: `theme: "light" | "dark"` on `createEmbed`, the popup options, `decisions.embed`, `decisions.popup` and `decisions.url()`, and the `<overturo-decision>` element's `theme` attribute (`?theme=` on the address). Only a flow set to follow the person's device uses it, to match the page around its frame; a flow set to light or dark keeps its own mode. Any other value is not sent (the element used to pass any value, which the server never read).

@@ -10,7 +10,8 @@
       "branding": {
         "application_name": "Demo Co",
         "logo_url": null,
-        "primary_color": "#3366ff"
+        "primary_color": "#3366ff",
+        "label_color": "#ffffff"
       },
       "mode": "embed",
       "locale": "en-US"
