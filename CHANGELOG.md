@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0] - 2026-11-21
+### Added
+- A decision can say the host page's mode: `theme: "light" | "dark"` on `createEmbed`, the popup options, `decisions.embed`, `decisions.popup` and `decisions.url()`, and the `<overturo-decision>` element's `theme` attribute (`?theme=` on the address). Only a flow set to follow the person's device uses it, to match the page around its frame; a flow set to light or dark keeps its own mode. Any other value is not sent (the element used to pass any value, which the server never read).
+
+### Changed
+- The preview's `theme` and `setTheme` take the preview's mode, `"light"` or `"dark"`; the five palette names no longer select a look (the preview shows the flow's own Appearance).
+
 ## [1.6.0] - 2026-11-21
 ### Added
 - A decision opens in a language: `locale` on `createEmbed`, the popup options, `decisions.url()` and the `<overturo-decision>` element (a `locale` attribute). When none is given the host page's `<html lang>` is passed. It selects among the flow's languages: a flow is never shown in a language it lacks, and a language it lacks opens it by the person's browser languages, then the flow's own.

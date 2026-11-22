@@ -12,7 +12,7 @@ import { validate, type Envelope } from "../postmessage_v2"
 import { MESSAGE_TYPES_V2, isForeignEnvelope } from "../constants"
 import type { DecisionMode } from "../types"
 import { ElementBase } from "../element_base"
-import { withLocale } from "../locale"
+import { withHostTheme, withLocale } from "../locale"
 
 export const ELEMENT_NAME = "overturo-decision"
 export const ALREADY_DEFINED_CODE = "OVERTURO_ELEMENT_ALREADY_DEFINED"
@@ -86,14 +86,13 @@ export class DecisionElement extends ElementBase {
       return
     }
 
-    // Append `?theme=…` to the URL if the host page set the `theme`
-    // attribute. The trust-host server reads it from the query string
-    // and applies the matching theme tokens. Unknown themes fall back
-    // to the surface's default — no client-side validation needed.
+    // The `theme` attribute is the host page's mode, "light" or "dark": a
+    // flow set to follow the device follows the host page instead (a flow set
+    // to light or dark keeps its own). Any other value is not sent.
     const themeAttr = this.getAttribute("theme")
     const baseUrl = `${flowBaseUrl.replace(/\/+$/, "")}/decisions/${token}/embed`
     // The `locale` attribute, else the host page's `<html lang>`.
-    const url = withLocale(themeAttr ? `${baseUrl}?theme=${encodeURIComponent(themeAttr)}` : baseUrl, this.getAttribute("locale") ?? undefined)
+    const url = withHostTheme(withLocale(baseUrl, this.getAttribute("locale") ?? undefined), themeAttr ?? undefined)
     const expectedOrigin = new URL(url).origin
 
     const iframe = document.createElement("iframe")

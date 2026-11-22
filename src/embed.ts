@@ -2,7 +2,7 @@ import { EMBED_DEFAULTS, MESSAGE_TYPES_V2 } from "./constants"
 import { resolveContainer, applyStyle } from "./dom"
 import { validate, type Envelope } from "./postmessage_v2"
 import type { EmbedHandle, EmbedOptions } from "./types"
-import { withLocale } from "./locale"
+import { withHostTheme, withLocale } from "./locale"
 
 /**
  * Creates an embedded consent or approval flow in an iframe.
@@ -16,7 +16,7 @@ import { withLocale } from "./locale"
 export function createEmbed(baseUrl: string, options: EmbedOptions): EmbedHandle {
   const container = resolveContainer(options.container)
   const expectedOrigin = new URL(baseUrl).origin
-  const embedUrl = withLocale(`${baseUrl}/accord/embed/${options.sessionToken}`, options.locale)
+  const embedUrl = withHostTheme(withLocale(`${baseUrl}/accord/embed/${options.sessionToken}`, options.locale), options.theme)
 
   container.innerHTML = ""
   if (options.loading) {

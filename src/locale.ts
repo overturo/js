@@ -18,3 +18,17 @@ export function withLocale(url: string, locale?: string): string {
   const separator = url.includes("?") ? "&" : "?"
   return `${url}${separator}locale=${encodeURIComponent(language)}`
 }
+
+/** The host page's mode, as a decision address carries it. */
+export type HostTheme = "light" | "dark"
+
+/**
+ * Adds `theme=light|dark` to a decision URL: the host page's mode. Only a flow
+ * set to follow the device uses it (a flow set to light or dark keeps its
+ * own); any other value is never sent.
+ */
+export function withHostTheme(url: string, theme?: string): string {
+  if (theme !== "light" && theme !== "dark") return url
+  const separator = url.includes("?") ? "&" : "?"
+  return `${url}${separator}theme=${theme}`
+}

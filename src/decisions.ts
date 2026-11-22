@@ -28,7 +28,7 @@ import type {
   DecisionMode,
   FlowDisclosures,
 } from "./types"
-import { withLocale } from "./locale"
+import { withHostTheme, withLocale, type HostTheme } from "./locale"
 
 interface DecisionsConfig {
   api: ApiClient
@@ -59,11 +59,13 @@ export class Decisions implements DecisionsNamespace {
    * Returns the canonical decisions URL for a token. `mode="embed"`
    * gets the `/embed` suffix; `popup` and `redirect` use the bare
    * path (the server-rendered page handles both). `locale` (default: the
-   * host page's `<html lang>`) selects among the flow's languages.
+   * host page's `<html lang>`) selects among the flow's languages. `theme`
+   * is the host page's mode ("light" or "dark"), used only by a flow set to
+   * follow the device.
    */
-  url(opts: { token: DecisionToken; mode?: DecisionMode; locale?: string }): string {
+  url(opts: { token: DecisionToken; mode?: DecisionMode; locale?: string; theme?: HostTheme }): string {
     const tail = opts.mode === "embed" ? "/embed" : ""
-    return withLocale(`${this.#flowBaseUrl}${DECISIONS_FLOW_PATH}/${opts.token}${tail}`, opts.locale)
+    return withHostTheme(withLocale(`${this.#flowBaseUrl}${DECISIONS_FLOW_PATH}/${opts.token}${tail}`, opts.locale), opts.theme)
   }
 
   /**
@@ -177,7 +179,7 @@ export class Decisions implements DecisionsNamespace {
     if (!opts.token) {
       throw new OverturoValidationError("token is required")
     }
-    const url = this.url({ token: opts.token, mode: "embed" })
+    const url = this.url({ token: opts.token, mode: "embed", theme: opts.theme })
     const expectedOrigin = new URL(url).origin
     const container = resolveContainer(opts.container)
 
@@ -273,7 +275,7 @@ export class Decisions implements DecisionsNamespace {
     if (!opts.token) {
       throw new OverturoValidationError("token is required")
     }
-    const url = this.url({ token: opts.token, mode: "popup" })
+    const url = this.url({ token: opts.token, mode: "popup", theme: opts.theme })
     const expectedOrigin = new URL(url).origin
     const width = opts.width ?? POPUP_DEFAULTS.width
     const height = opts.height ?? POPUP_DEFAULTS.height

@@ -2,7 +2,7 @@ import { MESSAGE_TYPES_V2, POPUP_DEFAULTS } from "./constants"
 import { OverturoError, OverturoValidationError } from "./errors"
 import { validate, type Envelope } from "./postmessage_v2"
 import type { PopupHandle, PopupOptions } from "./types"
-import { withLocale } from "./locale"
+import { withHostTheme, withLocale } from "./locale"
 
 let popupCounter = 0
 
@@ -17,7 +17,7 @@ export function createPopup(baseUrl: string, options: PopupOptions): PopupHandle
     throw new OverturoValidationError("sessionToken is required for popup mode")
   }
 
-  const embedUrl = withLocale(`${baseUrl}/accord/embed/${options.sessionToken}`, options.locale)
+  const embedUrl = withHostTheme(withLocale(`${baseUrl}/accord/embed/${options.sessionToken}`, options.locale), options.theme)
   const width = options.width ?? POPUP_DEFAULTS.width
   const height = options.height ?? POPUP_DEFAULTS.height
   const left = Math.round((screen.width - width) / 2)

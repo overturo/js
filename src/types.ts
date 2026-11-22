@@ -148,6 +148,12 @@ export interface EmbedOptions {
   /** Session token from createSession(). */
   sessionToken: string
   /**
+   * The host page's mode, "light" or "dark". Used only by a flow set to
+   * follow the device: it then matches the host page (a flow set to light or
+   * dark keeps its own). Without it, the frame follows the device.
+   */
+  theme?: "light" | "dark"
+  /**
    * The language to open the decision in (a tag such as "fr" or "pt-BR").
    * Defaults to the host page's `<html lang>`. It selects among the flow's
    * languages; a language the flow lacks opens it by the person's browser
@@ -204,6 +210,12 @@ export interface EmbedHandle {
 export interface PopupOptions {
   /** Session token from createSession(). */
   sessionToken: string
+  /**
+   * The host page's mode, "light" or "dark". Used only by a flow set to
+   * follow the device: it then matches the host page (a flow set to light or
+   * dark keeps its own). Without it, the frame follows the device.
+   */
+  theme?: "light" | "dark"
   /**
    * The language to open the decision in (a tag such as "fr" or "pt-BR").
    * Defaults to the host page's `<html lang>`. It selects among the flow's
@@ -471,8 +483,8 @@ export interface PreviewOptions {
   container: string | HTMLElement
   /** Device simulation. Default: "desktop". */
   device?: "mobile" | "tablet" | "desktop"
-  /** Theme override. */
-  theme?: string
+  /** The preview's mode: "light" or "dark" (default: the flow's own). */
+  theme?: "light" | "dark"
   /** Locale override. */
   locale?: string
   /** Style overrides for the iframe. */
@@ -499,7 +511,7 @@ export interface PreviewHandle {
   iframe: HTMLIFrameElement
   /** Switch device viewport. */
   setDevice: (device: "mobile" | "tablet" | "desktop") => void
-  /** Switch theme. */
+  /** Switch the preview between "light" and "dark" mode. */
   setTheme: (theme: string) => void
   /** Destroy the preview and remove the iframe. */
   destroy: () => void
@@ -679,6 +691,12 @@ export type DecisionExchange =
 /** Options for `decisions.embed` / `consent.open` / `approvals.open`. */
 export interface DecisionsEmbedOptions {
   token: DecisionToken
+  /**
+   * The host page's mode, "light" or "dark". Used only by a flow set to
+   * follow the device: it then matches the host page (a flow set to light or
+   * dark keeps its own). Without it, the frame follows the device.
+   */
+  theme?: "light" | "dark"
   container: string | HTMLElement
   style?: EmbedStyle
   loading?: string | HTMLElement
@@ -697,6 +715,12 @@ export interface DecisionsEmbedOptions {
 /** Options for `decisions.popup`. */
 export interface DecisionsPopupOptions {
   token: DecisionToken
+  /**
+   * The host page's mode, "light" or "dark". Used only by a flow set to
+   * follow the device: it then matches the host page (a flow set to light or
+   * dark keeps its own). Without it, the frame follows the device.
+   */
+  theme?: "light" | "dark"
   width?: number
   height?: number
   onComplete?: (outcome: DecisionOutcome) => void
@@ -715,7 +739,7 @@ export interface DecisionsHandle {
 export interface DecisionsNamespace {
   embed(opts: DecisionsEmbedOptions): DecisionsHandle
   popup(opts: DecisionsPopupOptions): DecisionsHandle
-  url(opts: { token: DecisionToken; mode?: DecisionMode }): string
+  url(opts: { token: DecisionToken; mode?: DecisionMode; locale?: string; theme?: "light" | "dark" }): string
   createSession(input: DecisionsCreateSessionInput): Promise<DecisionsSession>
   discover(opts: { flowId: string; locale?: string }): Promise<FlowDisclosures>
   exchange(input: DecisionsExchangeInput): Promise<DecisionExchange>
