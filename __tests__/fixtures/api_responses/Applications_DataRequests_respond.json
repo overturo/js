@@ -1,0 +1,88 @@
+{
+  "operationId": "Applications_DataRequests_respond",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/applications/<PREFIX_ID:1>/data_requests/<PREFIX_ID:2>/respond",
+    "headers": {
+      "Authorization": "Bearer ovt_test_token",
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    "body": {
+      "message": "Here is everything we hold about you.",
+      "dsar_response": {
+        "response_format": "json",
+        "completeness_notes": "All of it.",
+        "response_data": {
+          "profile": {
+            "plan": "standard"
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "dsar_request": {
+        "id": "<PREFIX_ID:2>",
+        "dsar_type": "access",
+        "status": "completed",
+        "user_sub": "<PREFIX_ID:3>",
+        "origin": "person_form",
+        "urgency": "standard",
+        "record_id": null,
+        "flow_id": null,
+        "purpose_slug": null,
+        "scope": {},
+        "deadline_at": "2026-01-01T00:00:00Z",
+        "days_remaining": 30,
+        "acknowledged_at": null,
+        "responded_at": null,
+        "completed_at": "2026-01-01T00:00:00Z",
+        "answered_at": "2026-01-01T00:00:00Z",
+        "answer_ground": null,
+        "answer_message": "Here is everything we hold about you.",
+        "cancelled_at": null,
+        "created_at": "2026-01-01T00:00:00Z",
+        "history": [
+          {
+            "step": "submitted",
+            "at": "2026-01-01T00:00:00Z",
+            "channel": "page",
+            "client_name": null,
+            "member_id": null,
+            "by_person": true,
+            "with_copy": false
+          },
+          {
+            "step": "completed",
+            "at": "2026-01-01T00:00:00Z",
+            "channel": "api",
+            "client_name": null,
+            "member_id": "<PREFIX_ID:4>",
+            "by_person": false,
+            "with_copy": true
+          }
+        ]
+      },
+      "dsar_response": {
+        "id": "<PREFIX_ID:5>",
+        "status": "submitted",
+        "response_format": "json",
+        "response_data": {
+          "profile": {
+            "plan": "standard"
+          }
+        },
+        "completeness_notes": "All of it.",
+        "submitted_at": "2026-01-01T00:00:00Z",
+        "created_at": "2026-01-01T00:00:00Z"
+      }
+    }
+  },
+  "document": "bd05c9638c7dbb91"
+}

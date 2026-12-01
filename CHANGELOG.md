@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.0] - 2026-12-01
+### Added
+- `FlowDisclosures.walletProof` (`discover()`): what a flow asks a person to prove from their wallet before they reach the consent, as a `FlowDisclosureWalletProof`: `credentialTypes` (the type of credential) and `claimNames` (the claims asked from it, by name). Present only for a flow that asks for such a proof. A flow that does is walked on its hosted page, not in an embedded frame: send the person there with `decisions.url()` or a redirect.
+### Changed
+- Vendored corpus refreshed: the flow disclosures of a flow that asks for a wallet proof, and the recordings of the platform's later changes.
+
 ## [1.8.0] - 2026-11-22
 ### Added
 - `brandButtonStyle(primaryColor, pageBackground = "#ffffff")`: how to draw a button of your own in an organisation's brand colour, by the rule Overturo's pages follow. It returns the fill, the label (white or near-black, whichever reads) and, when the colour is below 3:1 against your page's background, an edge in the label colour so the button stands out. It takes `#rrggbb` or `#rgb`, and returns `null` for anything else, including the `null` sent when an application has no brand colour. `BrandButtonStyle` is its type.

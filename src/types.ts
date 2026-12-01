@@ -824,6 +824,18 @@ export interface FlowDisclosures {
    * never shown in another.
    */
   languages: FlowDisclosureLanguage[]
+  /**
+   * What the person must prove from their wallet before they reach the
+   * consent. Present only for a flow that asks for such a proof; a flow that
+   * does is walked on its hosted page, not in an embedded frame.
+   */
+  walletProof?: FlowDisclosureWalletProof
+}
+
+/** A wallet proof a flow asks for: the type of credential and the claims asked from it, by name. */
+export interface FlowDisclosureWalletProof {
+  credentialTypes: string[]
+  claimNames: string[]
 }
 
 /** A language a flow can be shown in: its tag (`"fr"`, `"pt-BR"`) and its name in itself. */

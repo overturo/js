@@ -44,6 +44,7 @@ export type {
   DecisionsNamespace,
   FlowDisclosures,
   FlowDisclosureLanguage,
+  FlowDisclosureWalletProof,
   MeetingParticipantStatus,
   FlowDisclosurePurpose,
   FlowDisclosureField,

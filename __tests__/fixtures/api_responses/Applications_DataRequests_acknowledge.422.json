@@ -1,0 +1,26 @@
+{
+  "operationId": "Applications_DataRequests_acknowledge",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/applications/<PREFIX_ID:1>/data_requests/<PREFIX_ID:2>/acknowledge",
+    "headers": {
+      "Authorization": "Bearer ovt_test_token",
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 422,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "request_not_pending",
+        "message": "This request is no longer pending; a request is acknowledged once, while pending. Answer it: mark it done or refuse it."
+      }
+    }
+  },
+  "document": "bd05c9638c7dbb91"
+}

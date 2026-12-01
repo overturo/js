@@ -1,0 +1,44 @@
+{
+  "operationId": "DataRequests_show",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/data_requests/<PREFIX_ID:1>",
+    "headers": {
+      "Authorization": "Bearer ovt_test_token",
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "dsar_request": {
+        "id": "<PREFIX_ID:1>",
+        "dsar_type": "access",
+        "status": "pending",
+        "application_id": "<PREFIX_ID:2>",
+        "origin": "api",
+        "record_id": null,
+        "purpose_slug": null,
+        "scope": {},
+        "deadline_at": "2026-01-01T00:00:00Z",
+        "days_remaining": 30,
+        "acknowledged_at": null,
+        "responded_at": null,
+        "completed_at": null,
+        "answered_at": null,
+        "answer_ground": null,
+        "answer_message": null,
+        "cancelled_at": null,
+        "created_at": "2026-01-01T00:00:00Z",
+        "agreement_id": null
+      },
+      "responses": []
+    }
+  },
+  "document": "bd05c9638c7dbb91"
+}

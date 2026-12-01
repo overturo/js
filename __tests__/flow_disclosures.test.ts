@@ -8,6 +8,7 @@ import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Overturo } from "../src"
 import { OverturoApiError, OverturoValidationError } from "../src/errors"
+import { corpusResponse } from "./support/corpus"
 
 const API_BASE_URL = "https://api.test.local"
 const FLOW_BASE_URL = "https://flow.test.local"
@@ -80,6 +81,18 @@ describe("decisions.discover (189)", () => {
     await makeClient().decisions.discover({ flowId: FLOW_ID, locale: "de" })
     const [url] = fetchMock.mock.calls[0]
     expect(String(url)).toContain("/disclosures?locale=de")
+  })
+
+  it("carries a flow's wallet proof, and none for a flow that asks for none", async () => {
+    expect((await makeClient().decisions.discover({ flowId: FLOW_ID })).walletProof).toBeUndefined()
+
+    fetchMock.mockResolvedValue(corpusResponse("Decisions_FlowDisclosures_show", "wallet_proof"))
+    const result = await makeClient().decisions.discover({ flowId: FLOW_ID })
+
+    expect(result.walletProof).toEqual({
+      credentialTypes: ["eu.europa.ec.eudi.pid.1"],
+      claimNames: ["family_name", "given_name", "birth_date"],
+    })
   })
 
   it("throws OverturoValidationError when flowId is missing", async () => {
