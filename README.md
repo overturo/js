@@ -1,5 +1,5 @@
 > **Release mirror.** This repository is a read-only snapshot of
-> `@overturo/js` 1.9.0, published from Overturo's main
+> `@overturo/js` 1.10.0, published from Overturo's main
 > development repository. Issues and pull requests are welcome here; accepted
 > changes are ported upstream and appear in the next release snapshot.
 > Security reports: see [SECURITY.md](./SECURITY.md).
@@ -197,6 +197,33 @@ overturo.redirect({
   scope: "openid profile email",
 });
 ```
+
+### How each way ends
+
+A consent can be opened in a frame, in a window or by leaving the page. Each one tells your page how it ended, with the same outcome:
+
+| Way | How it is opened | How your page learns the outcome |
+|---|---|---|
+| A frame | `overturo.consent.open({ flowId, container, mode: "embed" })` | `onComplete(outcome)` or `onCancel()` |
+| A window | `overturo.consent.open({ flowId, container, mode: "popup" })` | `onComplete(outcome)` or `onCancel()`; the window closes itself |
+| A redirect | `overturo.consent.open({ flowId, container, mode: "redirect", redirectUri, state })` | the person comes back to `redirectUri`; `overturo.consent.readReturn()` there gives the outcome |
+
+```typescript
+// On the page at redirectUri:
+const back = overturo.consent.readReturn();
+if (back) {
+  // back.state is the state you passed to open(), unchanged: check it first.
+  if (back.result === "granted") {
+    // Send back.consentToken to your server, which exchanges it for the record.
+  } else {
+    // back.result === "declined"
+  }
+}
+```
+
+`redirectUri` is followed only when your application registered it (its origin is one of the application's allowed origins, or it is one of its redirect addresses). The address then carries `state`, `outcome` and, on a grant, `exchange_token`; a decline also carries `error=access_denied`. The token works once, for a few minutes.
+
+A flow with a step a frame cannot show, such as a proof from a wallet, is opened in a window or by redirect.
 
 ### `overturo.exchange(params): Promise<ExchangeResult>`
 

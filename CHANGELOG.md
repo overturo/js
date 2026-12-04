@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.10.0] - 2026-12-03
+### Added
+- Every way of opening a consent now says how it ended. A consent opened with `mode: "redirect"` comes back to the address your application registered with the outcome on it, and `overturo.consent.readReturn()` (also exported as `readReturn`) reads it there: the result (`granted` or `declined`), the exchange token on a grant, and the `state` you passed to `open`, unchanged. It has the shape `onComplete` receives, so one handler serves a frame, a window and a redirect. It answers `null` on an address that is not a return.
+- A flow with a step the frame cannot show (a proof from a wallet, a bank check) now completes in a window as well: `onComplete` and `onCancel` are called when the person finishes, and the window closes itself.
+- `ConsentReturn`, the type of what `readReturn` gives.
+### Fixed
+- `decisions.exchange()` works. It sent the token as `exchange_token`, a name the interface did not read; the interface now reads it.
+### Changed
+- Vendored corpus refreshed for the published interface description, which now names the exchange's request.
+
 ## [1.9.0] - 2026-12-01
 ### Added
 - `FlowDisclosures.walletProof` (`discover()`): what a flow asks a person to prove from their wallet before they reach the consent, as a `FlowDisclosureWalletProof`: `credentialTypes` (the type of credential) and `claimNames` (the claims asked from it, by name). Present only for a flow that asks for such a proof. A flow that does is walked on its hosted page, not in an embedded frame: send the person there with `decisions.url()` or a redirect.

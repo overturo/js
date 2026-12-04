@@ -4,11 +4,12 @@
 //
 // Plan: Phase B.
 
-import type { Decisions } from "./decisions"
+import { readReturn, type Decisions } from "./decisions"
 import { OverturoValidationError } from "./errors"
 import type {
   ConsentNamespace,
   ConsentOpenOptions,
+  ConsentReturn,
   DecisionMode,
   DecisionToken,
   DecisionsHandle,
@@ -26,6 +27,14 @@ export class ConsentFacade implements ConsentNamespace {
    * Creates a consent session and mounts the iframe in one call.
    * Bridges v0's `onStep(payload)` to v1's `onState(kind, payload)`
    * so existing call sites keep working with a single rename.
+   *
+   * The three ways end the same way for the host page:
+   * - `mode: "embed"` (a frame) and `mode: "popup"` (a window) call
+   *   `onComplete` or `onCancel`;
+   * - `mode: "redirect"` leaves the page. Pass `redirectUri`, an address the
+   *   application registered, and a `state` of your own; the person comes
+   *   back to that address, and `readReturn()` there gives the same outcome
+   *   with your `state`.
    */
   async open(opts: ConsentOpenOptions): Promise<DecisionsHandle> {
     if (!opts.flowId) {
@@ -87,6 +96,14 @@ export class ConsentFacade implements ConsentNamespace {
       token: opts.flowId as unknown as DecisionToken,
       mode: opts.mode,
     })
+  }
+
+  /**
+   * Reads the address a consent made by redirect came back on. Null when
+   * the address carries no outcome.
+   */
+  readReturn(search?: string): ConsentReturn | null {
+    return readReturn(search)
   }
 
   /**

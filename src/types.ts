@@ -613,6 +613,18 @@ export type DecisionOutcome =
       completedAt?: string
     }
 
+/**
+ * What a consent made by redirect says on the address it comes back to
+ * (`readReturn`). It is the outcome a frame's or a window's `onComplete`
+ * receives, with the two things only an address carries: the `state` the host
+ * page gave when it opened the decision, unchanged, and `error`
+ * (`access_denied` on a decline).
+ */
+export type ConsentReturn = DecisionOutcome & { kind: "consent" } & {
+  state?: string
+  error?: string
+}
+
 /** Per-kind input to `decisions.createSession`. */
 export type DecisionsCreateSessionInput =
   | {
@@ -909,6 +921,12 @@ export interface ConsentNamespace {
   url(opts: { flowId: string; mode?: DecisionMode }): string
   /** 189 — pre-flight disclosure discovery for a consent flow (delegates to `decisions.discover`). */
   discover(opts: { flowId: string; locale?: string }): Promise<FlowDisclosures>
+  /**
+   * Reads the address a consent made by redirect came back on: the outcome,
+   * the exchange token on a grant, and the `state` the page passed to
+   * `open`. Null when the address carries no outcome.
+   */
+  readReturn(search?: string): ConsentReturn | null
 }
 
 /** Public surface of the approvals facade. */

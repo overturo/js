@@ -13,6 +13,7 @@ import { applyStyle, resolveContainer } from "./dom"
 import { OverturoApiError, OverturoError, OverturoValidationError } from "./errors"
 import { validate, type Envelope } from "./postmessage_v2"
 import type {
+  ConsentReturn,
   DecisionExchange,
   DecisionKind,
   DecisionOutcome,
@@ -448,6 +449,39 @@ export class Decisions implements DecisionsNamespace {
       })
     }
   }
+}
+
+/**
+ * Reads the address a consent made by redirect came back on.
+ *
+ * A frame and a window tell the host page by message. A redirect has no page
+ * listening, so the address the application registered carries it: `state`
+ * (what the host page passed when it opened the decision), `outcome`
+ * (`granted` or `declined`), `exchange_token` on a grant, and
+ * `error=access_denied` on a decline. The result has the shape `onComplete`
+ * receives, so one handler serves all three ways.
+ *
+ * @param search the address's query; the current page's when omitted
+ * @returns null when the address carries no outcome (not a return)
+ */
+export function readReturn(search?: string): ConsentReturn | null {
+  const source = search ?? (typeof window === "undefined" ? "" : window.location.search)
+  const params = new URLSearchParams(source)
+  const said = params.get("outcome")
+  const error = params.get("error") ?? undefined
+  // An address written before 1.10 says a decline only as access_denied.
+  if (said !== "granted" && said !== "declined" && error !== "access_denied") return null
+
+  const result = said === "granted" ? "granted" : "declined"
+  const outcome = buildOutcome("consent", {
+    outcome: result,
+    exchange_token: params.get("exchange_token") ?? undefined,
+  }) as DecisionOutcome & { kind: "consent" }
+  const back: ConsentReturn = { ...outcome }
+  const state = params.get("state")
+  if (state !== null) back.state = state
+  if (error !== undefined) back.error = error
+  return back
 }
 
 /**

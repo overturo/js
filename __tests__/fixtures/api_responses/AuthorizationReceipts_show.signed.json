@@ -39,7 +39,7 @@
           "record_id": "<PREFIX_ID:1>",
           "conforms_to": "ISO/IEC TS 27560:2023",
           "record_type": "authorization_record",
-          "schema_version": "overturo-cr/2.17",
+          "schema_version": "overturo-cr/2.18",
           "pii_principal_id": "<PREFIX_ID:2>"
         },
         "authority": {
@@ -123,7 +123,9 @@
                   "pii_attribute_id": "profile"
                 }
               ],
-              "consent_mechanism": "Documented basis (no user action required)"
+              "consent_mechanism": "Documented basis (no user action required)",
+              "lawful_basis_code": "legitimate_interest",
+              "consent_mechanism_code": "documented"
             }
           ],
           "jurisdiction": "unspecified"
@@ -154,5 +156,5 @@
       }
     }
   },
-  "document": "bd05c9638c7dbb91"
+  "document": "cfb6a5451022b696"
 }

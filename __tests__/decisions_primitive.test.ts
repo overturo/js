@@ -217,6 +217,68 @@ describe("decisions primitive", () => {
     })
   })
 
+  // 234 D16 — a flow walked on the hosted pages in a window (a wallet
+  // proof, a bank check) ends on the decision's own page, which tells this
+  // page and closes the window itself.
+  describe("a window told by the decision's own page", () => {
+    let opened: { closed: boolean; close: ReturnType<typeof vi.fn> }
+
+    function post(type: string, payload: Record<string, unknown>): void {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: {
+            type,
+            kind: "consent",
+            version: 2,
+            payload,
+            ts: new Date().toISOString(),
+            message_id: "550e8400-e29b-41d4-a716-446655440000",
+          },
+          origin: FLOW_BASE_URL,
+        })
+      )
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers()
+      opened = { closed: false, close: vi.fn(() => (opened.closed = true)) }
+      vi.spyOn(window, "open").mockReturnValue(opened as unknown as Window)
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it("hears the grant with its exchange token, and does not then report the window as closed by the person", () => {
+      const onComplete = vi.fn()
+      const onCancel = vi.fn()
+      makeClient().decisions.popup({ token: "ds_consent_test" as DecisionToken, onComplete, onCancel })
+
+      post("overturo:complete", { outcome: "granted", exchange_token: "tok_once", completed_at: new Date().toISOString() })
+      // The decision's page closes the window after telling.
+      opened.closed = true
+      vi.advanceTimersByTime(2000)
+
+      expect(onComplete).toHaveBeenCalledTimes(1)
+      expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ kind: "consent", result: "granted", consentToken: "tok_once" }))
+      expect(onCancel).not.toHaveBeenCalled()
+    })
+
+    it("hears a decline as a cancel, once", () => {
+      const onComplete = vi.fn()
+      const onCancel = vi.fn()
+      makeClient().decisions.popup({ token: "ds_consent_test" as DecisionToken, onComplete, onCancel })
+
+      post("overturo:cancel", { reason: "user_declined", cancelled_by: "principal" })
+      opened.closed = true
+      vi.advanceTimersByTime(2000)
+
+      expect(onCancel).toHaveBeenCalledTimes(1)
+      expect(onCancel).toHaveBeenCalledWith(expect.objectContaining({ reason: "user_declined" }))
+      expect(onComplete).not.toHaveBeenCalled()
+    })
+  })
+
   describe("exchange", () => {
     it("requires both token and exchangeToken", async () => {
       const client = makeClient()

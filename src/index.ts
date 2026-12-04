@@ -34,6 +34,7 @@ export type {
   DecisionPayload,
   DecisionToken,
   DecisionOutcome,
+  ConsentReturn,
   DecisionsCreateSessionInput,
   DecisionsSession,
   DecisionsExchangeInput,
@@ -67,6 +68,7 @@ export type { AttestedDecision } from "./forms/presentation"
 export { createSetupEmbed, createSetupPopup, setupRedirect } from "./setup"
 // 229 — a button of your own in the organisation's colour, by Overturo's rule.
 export { brandButtonStyle } from "./brand"
+export { readReturn } from "./decisions"
 export type { BrandButtonStyle } from "./brand"
 export {
   OverturoApiError,
