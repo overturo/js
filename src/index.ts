@@ -59,6 +59,8 @@ export type {
   ApprovalsNamespace,
   SigningOpenOptions,
   SigningNamespace,
+  SigningMode,
+  SignatureReturn,
   SignatureStatePayload,
   // 201 — form capture
   FormCaptureOptions,
@@ -68,7 +70,7 @@ export type { AttestedDecision } from "./forms/presentation"
 export { createSetupEmbed, createSetupPopup, setupRedirect } from "./setup"
 // 229 — a button of your own in the organisation's colour, by Overturo's rule.
 export { brandButtonStyle } from "./brand"
-export { readReturn } from "./decisions"
+export { readReturn, readSignatureReturn } from "./decisions"
 export type { BrandButtonStyle } from "./brand"
 export {
   OverturoApiError,

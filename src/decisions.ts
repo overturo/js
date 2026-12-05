@@ -8,7 +8,14 @@
 //
 
 import type { ApiClient } from "./api"
-import { DECISIONS_API_PATH, DECISIONS_FLOW_PATH, EMBED_DEFAULTS, MESSAGE_TYPES_V2, POPUP_DEFAULTS, isForeignEnvelope } from "./constants"
+import {
+  DECISIONS_API_PATH,
+  DECISIONS_FLOW_PATH,
+  EMBED_DEFAULTS,
+  MESSAGE_TYPES_V2,
+  POPUP_DEFAULTS,
+  isForeignEnvelope,
+} from "./constants"
 import { applyStyle, resolveContainer } from "./dom"
 import { OverturoApiError, OverturoError, OverturoValidationError } from "./errors"
 import { validate, type Envelope } from "./postmessage_v2"
@@ -28,6 +35,7 @@ import type {
   DecisionsSession,
   DecisionMode,
   FlowDisclosures,
+  SignatureReturn,
 } from "./types"
 import { withHostTheme, withLocale, type HostTheme } from "./locale"
 
@@ -66,7 +74,10 @@ export class Decisions implements DecisionsNamespace {
    */
   url(opts: { token: DecisionToken; mode?: DecisionMode; locale?: string; theme?: HostTheme }): string {
     const tail = opts.mode === "embed" ? "/embed" : ""
-    return withHostTheme(withLocale(`${this.#flowBaseUrl}${DECISIONS_FLOW_PATH}/${opts.token}${tail}`, opts.locale), opts.theme)
+    return withHostTheme(
+      withLocale(`${this.#flowBaseUrl}${DECISIONS_FLOW_PATH}/${opts.token}${tail}`, opts.locale),
+      opts.theme
+    )
   }
 
   /**
@@ -481,6 +492,32 @@ export function readReturn(search?: string): ConsentReturn | null {
   const state = params.get("state")
   if (state !== null) back.state = state
   if (error !== undefined) back.error = error
+  return back
+}
+
+/**
+ * Reads the address a signature made by redirect came back on: `state` (what
+ * the host page passed when it opened the decision) and `outcome` (`signed`
+ * or `declined`). There is no token: the agreement is already the
+ * organisation's, so nothing is exchanged. What a page reads here is a hint
+ * for its screen; the organisation's server reads the decision itself.
+ *
+ * A consent's return says `granted` or `declined` and is read by
+ * `readReturn`. A decline is told apart by what the page opened: read the
+ * return with the reader of the call that opened it.
+ *
+ * @param search the address's query; the current page's when omitted
+ * @returns null when the address carries no signature outcome
+ */
+export function readSignatureReturn(search?: string): SignatureReturn | null {
+  const params = new URLSearchParams(search ?? (typeof window === "undefined" ? "" : window.location.search))
+  const result = params.get("outcome")
+  // A consent's return carries its standard error or a token; a signature's never does.
+  if ((result !== "signed" && result !== "declined") || params.has("error") || params.has("exchange_token")) return null
+
+  const back: SignatureReturn = { kind: "signature_request", result }
+  const state = params.get("state")
+  if (state !== null) back.state = state
   return back
 }
 

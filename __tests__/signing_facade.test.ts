@@ -1,101 +1,290 @@
-// signing facade tests. Mirrors approvals_facade.test.ts; the kind
-// is `signature_request`, the subject is `signatureRef` (the per-party slot).
+// The signing facade: a signature opened from an organisation's own page, by
+// its signer's reference, in a window or by redirect (234 D27).
+//
+// The interface's answers are the recorded ones (the corpus), where a
+// hand-written answer stood until 1.11.0: it described a frame the interface
+// has never offered for a signature.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { Overturo } from "../src"
+import { Overturo, readSignatureReturn } from "../src"
 import type { DecisionToken } from "../src/types"
+import { corpusBody, corpusExchange, corpusResponse } from "./support/corpus"
+
+const FLOW = "https://flow.test.local"
+const REFERENCE = "aparticipant_eu_abc"
+const TOKEN = corpusBody<{ decision: { session_token: string } }>("Decisions_create", "signature").decision
+  .session_token
 
 let fetchMock: ReturnType<typeof vi.fn>
+let opened: { closed: boolean; close: ReturnType<typeof vi.fn> }
+let openSpy: ReturnType<typeof vi.fn>
+
+function client(): Overturo {
+  return new Overturo({ publishableKey: "pk_test_x", baseUrl: "https://api.test.local", flowBaseUrl: FLOW })
+}
+
+function posted(): Record<string, unknown> {
+  const [, init] = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/api/v1/decisions")) as [
+    unknown,
+    RequestInit,
+  ]
+  return JSON.parse(String(init.body))
+}
+
+function tell(type: string, payload: Record<string, unknown>, origin = FLOW): void {
+  window.dispatchEvent(
+    new MessageEvent("message", {
+      origin,
+      data: {
+        type,
+        kind: "signature_request",
+        version: 2,
+        ts: "2026-12-05T12:00:00.000Z",
+        message_id: "00000000-0000-4000-8000-000000000001",
+        payload,
+      },
+    })
+  )
+}
 
 beforeEach(() => {
-  fetchMock = vi.fn(async (url: RequestInfo | URL) => {
-    const u = String(url)
-    if (u.endsWith("/api/v1/decisions")) {
-      return new Response(
-        JSON.stringify({
-          decision: {
-            session_token: "ds_signing_test",
-            kind: "signature_request",
-            mode: "embed",
-            deadline_at: "2099-01-01T00:00:00Z",
-            embed_url: "https://flow.test.local/decisions/ds_signing_test/embed",
-          },
-        }),
-        { status: 201, headers: { "Content-Type": "application/json" } }
-      )
-    }
-    if (u.match(/\/api\/v1\/decisions\/[^/]+$/)) {
-      return new Response(
-        JSON.stringify({
-          deadline_at: new Date(Date.now() + 60_000).toISOString(),
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } }
-      )
+  fetchMock = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    const address = String(url)
+    if (address.endsWith("/api/v1/decisions") && init?.method === "POST")
+      return corpusResponse("Decisions_create", "signature")
+    if (/\/api\/v1\/decisions\/[^/]+$/.test(address)) {
+      return new Response(JSON.stringify({ deadline_at: new Date(Date.now() + 60_000).toISOString() }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })
     }
     return new Response("{}", { status: 200 })
   })
   globalThis.fetch = fetchMock as unknown as typeof fetch
+  opened = { closed: false, close: vi.fn() }
+  openSpy = vi.fn().mockReturnValue(opened)
+  vi.stubGlobal("open", openSpy)
 })
 
 afterEach(() => {
   document.body.innerHTML = ""
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
-function makeContainer(): HTMLElement {
-  const div = document.createElement("div")
-  document.body.appendChild(div)
-  return div
-}
-
 describe("signing facade", () => {
   it("open() rejects an empty signatureRef", async () => {
-    const client = new Overturo({ publishableKey: "pk_test_x" })
-    await expect(client.signing.open({ signatureRef: "", container: makeContainer() })).rejects.toThrow(
-      /signatureRef is required/
-    )
+    await expect(client().signing.open({ signatureRef: "" })).rejects.toThrow(/signatureRef is required/)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it("open() delegates to decisions.createSession with kind=signature_request", async () => {
-    const client = new Overturo({
-      publishableKey: "pk_test_x",
-      flowBaseUrl: "https://flow.test.local",
-    })
-    const spy = vi.spyOn(client.decisions, "createSession")
-    await client.signing.open({
-      signatureRef: "part_abc",
-      container: makeContainer(),
-    })
-    expect(spy).toHaveBeenCalledWith(
-      expect.objectContaining({
+  it("the recorded opening is the one the published interface answers", () => {
+    const exchange = corpusExchange("Decisions_create", "signature")
+
+    expect(exchange.request.body).toMatchObject({ kind: "signature_request", delivery_mode: "redirect" })
+    expect(exchange.response.status).toBe(201)
+    expect(exchange.response.body).toMatchObject({ decision: { kind: "signature_request", embed_url: null } })
+  })
+
+  describe("in a window (the default)", () => {
+    it("asks the interface for a signature in a window, told at this page's origin, and needs no container", async () => {
+      const handle = await client().signing.open({ signatureRef: REFERENCE })
+
+      expect(posted()).toMatchObject({
         kind: "signature_request",
-        subjectRef: "part_abc",
+        subject_ref: REFERENCE,
+        delivery_mode: "popup",
+        embed_origin: window.location.origin,
       })
-    )
+      expect(handle.mode).toBe("popup")
+      expect(handle.token).toBe(TOKEN)
+      expect(openSpy).toHaveBeenCalledTimes(1)
+      expect(String(openSpy.mock.calls[0][0])).toBe(`${FLOW}/decisions/${TOKEN}`)
+      expect(document.querySelector("iframe")).toBeNull()
+      await handle.destroy()
+    })
+
+    it("hears signed, with its assurance, and the window closes", async () => {
+      const onComplete = vi.fn()
+      const onCancel = vi.fn()
+      await client().signing.open({ signatureRef: REFERENCE, onComplete, onCancel })
+
+      tell("overturo:complete", {
+        outcome: "signed",
+        assurance_level: "integrity_proof",
+        completed_at: "2026-12-05T12:00:30.000Z",
+      })
+
+      expect(onComplete).toHaveBeenCalledTimes(1)
+      expect(onComplete).toHaveBeenCalledWith({
+        kind: "signature_request",
+        result: "signed",
+        assuranceLevel: "integrity_proof",
+        completedAt: "2026-12-05T12:00:30.000Z",
+      })
+      expect(opened.close).toHaveBeenCalled()
+      expect(onCancel).not.toHaveBeenCalled()
+    })
+
+    it("hears declined", async () => {
+      const onComplete = vi.fn()
+      await client().signing.open({ signatureRef: REFERENCE, onComplete })
+
+      tell("overturo:complete", {
+        outcome: "declined",
+        assurance_level: null,
+        completed_at: "2026-12-05T12:00:30.000Z",
+      })
+
+      expect(onComplete).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: "signature_request", result: "declined" })
+      )
+    })
+
+    it("believes no message from another origin", async () => {
+      const onComplete = vi.fn()
+      await client().signing.open({ signatureRef: REFERENCE, onComplete })
+
+      tell(
+        "overturo:complete",
+        { outcome: "signed", completed_at: "2026-12-05T12:00:30.000Z" },
+        "https://elsewhere.example.com"
+      )
+
+      expect(onComplete).not.toHaveBeenCalled()
+      expect(opened.close).not.toHaveBeenCalled()
+    })
+
+    it("reads a window closed with nothing heard as a cancel", async () => {
+      vi.useFakeTimers()
+      try {
+        const onComplete = vi.fn()
+        const onCancel = vi.fn()
+        await client().signing.open({ signatureRef: REFERENCE, onComplete, onCancel })
+
+        opened.closed = true
+        vi.advanceTimersByTime(1_000)
+
+        expect(onCancel).toHaveBeenCalledTimes(1)
+        expect(onComplete).not.toHaveBeenCalled()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
   })
 
-  it("url() forwards to decisions.url with the signatureRef as token", () => {
-    const client = new Overturo({
-      publishableKey: "pk_test_x",
-      flowBaseUrl: "https://flow.test.local",
+  describe("by redirect", () => {
+    let went: string | null
+
+    beforeEach(() => {
+      went = null
+      vi.stubGlobal("location", {
+        origin: "https://portal.example.com",
+        search: "",
+        get href() {
+          return "https://portal.example.com/tenancy"
+        },
+        set href(address: string) {
+          went = address
+        },
+      })
     })
-    const url = client.signing.url({ signatureRef: "part_abc", mode: "embed" })
-    expect(url).toBe("https://flow.test.local/decisions/part_abc/embed")
+
+    it("asks for a redirect with the return address and the state, and goes to the decision's own address", async () => {
+      const handle = await client().signing.open({
+        signatureRef: REFERENCE,
+        mode: "redirect",
+        redirectUri: "https://portal.example.com/signed",
+        state: "st-41",
+      })
+
+      expect(posted()).toMatchObject({
+        kind: "signature_request",
+        subject_ref: REFERENCE,
+        delivery_mode: "redirect",
+        redirect_uri: "https://portal.example.com/signed",
+        state: "st-41",
+      })
+      expect(handle.mode).toBe("redirect")
+      expect(went).toBe(`${FLOW}/decisions/${TOKEN}`)
+      expect(openSpy).not.toHaveBeenCalled()
+    })
+
+    it("is refused before any call without a return address: there would be nowhere to come back to", async () => {
+      await expect(client().signing.open({ signatureRef: REFERENCE, mode: "redirect" })).rejects.toThrow(
+        /redirectUri is required/
+      )
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(went).toBeNull()
+    })
+  })
+
+  describe("in a frame", () => {
+    it("is refused before any call: a signature is not offered in one", async () => {
+      const container = document.createElement("div")
+      document.body.appendChild(container)
+
+      await expect(client().signing.open({ signatureRef: REFERENCE, container, mode: "embed" })).rejects.toThrow(
+        /not offered in a frame/
+      )
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(container.querySelector("iframe")).toBeNull()
+    })
+
+    it("refuses a capture as well", async () => {
+      await expect(client().signing.open({ signatureRef: REFERENCE, mode: "capture" })).rejects.toThrow(
+        /popup.*redirect/
+      )
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("readReturn()", () => {
+    it("reads signed and declined, with the page's state unchanged", () => {
+      expect(client().signing.readReturn("?tab=lease&state=st-41&outcome=signed")).toEqual({
+        kind: "signature_request",
+        result: "signed",
+        assuranceLevel: undefined,
+        completedAt: undefined,
+        state: "st-41",
+      })
+      expect(readSignatureReturn("?outcome=declined")).toMatchObject({ kind: "signature_request", result: "declined" })
+      expect(readSignatureReturn("?outcome=declined")).not.toHaveProperty("state")
+    })
+
+    it("answers nothing for an address that is not a signature's return", () => {
+      for (const search of [
+        "",
+        "?state=st-41",
+        "?outcome=granted&exchange_token=ctx",
+        "?outcome=countered",
+        "?outcome=SIGNED",
+      ]) {
+        expect(readSignatureReturn(search), search).toBeNull()
+      }
+    })
+
+    it("answers nothing for a consent's decline, which carries its standard error", () => {
+      expect(readSignatureReturn("?state=st-41&outcome=declined&error=access_denied")).toBeNull()
+    })
+
+    it("leaves a consent's return to the consent's own reader", () => {
+      expect(client().consent.readReturn("?state=st-41&outcome=signed")).toBeNull()
+    })
+  })
+
+  it("url() forwards to decisions.url", () => {
+    expect(client().signing.url({ signatureRef: TOKEN })).toBe(`${FLOW}/decisions/${TOKEN}`)
   })
 
   it("deadline() returns {remainingMs, deadlineAt}", async () => {
-    const client = new Overturo({
-      publishableKey: "pk_test_x",
-      baseUrl: "https://api.test.local",
-    })
-    const result = await client.signing.deadline("ds_signing_test" as DecisionToken)
+    const result = await client().signing.deadline(TOKEN as DecisionToken)
     expect(result.deadlineAt).toBeTypeOf("string")
     expect(result.remainingMs).toBeGreaterThan(0)
     expect(result.remainingMs).toBeLessThanOrEqual(60_000)
   })
 
   it("deadline() rejects an empty token", async () => {
-    const client = new Overturo({ publishableKey: "pk_test_x" })
-    await expect(client.signing.deadline("" as DecisionToken)).rejects.toThrow(/token is required/)
+    await expect(client().signing.deadline("" as DecisionToken)).rejects.toThrow(/token is required/)
   })
 })

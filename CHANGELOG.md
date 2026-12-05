@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.11.0] - 2026-12-05
+### Added
+- **A signature opens from your own page.** `overturo.signing.open({ signatureRef })` opens a signer's signature in a window, and `mode: "redirect"` (with `redirectUri` and your own `state`) by redirect. `signatureRef` is the signer's reference: the `id` of that signer among the agreement's `participants`, which your server reads with the agreement. In a window, `onComplete` hears `signed` or `declined` and the window closes; a window closed with nothing heard is `onCancel`. By redirect the signer comes back to the address your application registered, and `overturo.signing.readReturn()` (also exported as `readSignatureReturn`) reads the outcome and your `state` there. Check `state` before believing it.
+- `SignatureReturn` and `SigningMode`, the types of what `signing.readReturn` gives and of the two ways.
+### Fixed
+- `signing.open` works. It has been in the SDK since 1.1.0, and the interface refused every call ("unknown kind"). The interface now opens a signature for the application's own agreements that have been sent for signature.
+### Changed
+- `signing.open` opens a window when no `mode` is given, and `container` is optional. **A signature is not offered in a frame:** `mode: "embed"` throws a validation error before any call. It never worked, and a signer must be signed in as the person the agreement names, which a frame on another site cannot count on.
+- What a page hears of a signature is a hint for its screen: there is no token to exchange. Your server reads the decision (`GET /api/v1/decisions/{token}`), which now says `outcome`, `completed_at`, `assurance_level` and the signer's reference.
+- Vendored corpus refreshed for the published interface description, which now names the signature kind, with a signature's opening and its read.
+- Bundle baseline: the core entry is about 30 KB gzipped (ESM 29.6 KB, CJS 30.1 KB).
+
 ## [1.10.0] - 2026-12-03
 ### Added
 - Every way of opening a consent now says how it ended. A consent opened with `mode: "redirect"` comes back to the address your application registered with the outcome on it, and `overturo.consent.readReturn()` (also exported as `readReturn`) reads it there: the result (`granted` or `declined`), the exchange token on a grant, and the `state` you passed to `open`, unchanged. It has the shape `onComplete` receives, so one handler serves a frame, a window and a redirect. It answers `null` on an address that is not a return.

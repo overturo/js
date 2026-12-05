@@ -1,0 +1,36 @@
+{
+  "operationId": "Decisions_create",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/decisions",
+    "headers": {
+      "Authorization": "Bearer ovt_test_token",
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    "body": {
+      "kind": "signature_request",
+      "subject_ref": "<PREFIX_ID:1>",
+      "delivery_mode": "redirect",
+      "redirect_uri": "https://portal.example.com/signed",
+      "state": "st-41"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "decision": {
+        "session_token": "<TOKEN>",
+        "kind": "signature_request",
+        "mode": "redirect",
+        "deadline_at": null,
+        "decision_url": "https://example.com/URL_PLACEHOLDER",
+        "embed_url": null
+      }
+    }
+  },
+  "document": "325f379350ee9174"
+}

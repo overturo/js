@@ -36,7 +36,12 @@ const ROOT = resolve(import.meta.dirname, "..")
 // imported) put the CJS build 63 bytes over 29 KB, with 224/226 already in it;
 // the budget moves to 30 KB with the baseline re-measured (the delta is named in
 // the 229 delivery report).
-const CORE_BUDGET_BYTES = 30 * 1024
+// 234 D27: the signing call made to work (a window and a redirect, the reader of
+// its return, a frame refused before any call; ~0.2 KB gzipped) put the CJS build
+// 145 bytes over 30 KB. Main stood 62 bytes under it, with 226 and 234 D16 in it.
+// The budget moves to 31 KB with the baseline re-measured (the delta is named in
+// the 234 delivery report).
+const CORE_BUDGET_BYTES = 31 * 1024
 // 202 D13 — the field entry (element + field-v1 validators) has its own line.
 const FIELD_BUDGET_BYTES = 10 * 1024
 const BUNDLES = [

@@ -625,6 +625,16 @@ export type ConsentReturn = DecisionOutcome & { kind: "consent" } & {
   error?: string
 }
 
+/**
+ * What a signature made by redirect came back with: the outcome, in the shape
+ * `onComplete` receives, and the `state` the page gave when it opened the
+ * decision, unchanged. No token: a signature has nothing to exchange. What a
+ * page reads here is a hint for its screen; your server reads the decision.
+ */
+export type SignatureReturn = DecisionOutcome & { kind: "signature_request" } & {
+  state?: string
+}
+
 /** Per-kind input to `decisions.createSession`. */
 export type DecisionsCreateSessionInput =
   | {
@@ -945,12 +955,30 @@ export interface ApprovalsNamespace {
  * receives the signing STATE payload (assurance + progress; see
  * {@link SignatureStatePayload}).
  */
+/**
+ * How a signature opened from your page is delivered: in a window (`popup`,
+ * the default) or by `redirect`. A signature is not offered in a frame: its
+ * signer must be signed in, which a frame on another site cannot count on.
+ */
+export type SigningMode = "popup" | "redirect"
+
 export interface SigningOpenOptions {
+  /**
+   * The signer's reference: the `id` of that signer among the agreement's
+   * `participants`, which your server reads with the agreement. It is a
+   * pointer to a place in an agreement and opens nothing by itself: the
+   * person must still sign in as the signer the agreement names.
+   */
   signatureRef: string
-  container: string | HTMLElement
+  /** Not used: a signature opens in a window or by redirect. Kept so earlier code still compiles. */
+  container?: string | HTMLElement
+  /** `popup` (the default) or `redirect`. `embed` is refused before any call. */
   mode?: DecisionMode
+  /** The page's origin, where a window's outcome is told. Defaults to this page's. */
   embedOrigin?: string
+  /** An opaque value of yours, returned unchanged by a redirect. Check it before believing a return. */
   state?: string
+  /** Where the signer returns after a redirect. Required for `redirect`; an address your application registered. */
   redirectUri?: string
   style?: EmbedStyle
   loading?: string | HTMLElement
@@ -968,6 +996,11 @@ export interface SigningOpenOptions {
 /** Public surface of the signing facade. */
 export interface SigningNamespace {
   open(opts: SigningOpenOptions): Promise<DecisionsHandle>
+  /**
+   * Reads the address a signature made by redirect came back on. Null when
+   * the address is not a signature's return.
+   */
+  readReturn(search?: string): SignatureReturn | null
   url(opts: { signatureRef: string; mode?: DecisionMode }): string
   /** Returns remaining deadline for a signing session. */
   deadline(token: DecisionToken): Promise<{ remainingMs: number; deadlineAt: string }>

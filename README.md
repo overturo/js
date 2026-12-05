@@ -1,5 +1,5 @@
 > **Release mirror.** This repository is a read-only snapshot of
-> `@overturo/js` 1.10.0, published from Overturo's main
+> `@overturo/js` 1.11.0, published from Overturo's main
 > development repository. Issues and pull requests are welcome here; accepted
 > changes are ported upstream and appear in the next release snapshot.
 > Security reports: see [SECURITY.md](./SECURITY.md).
@@ -51,37 +51,57 @@ const flow = await overturo.consent({
 flow.destroy();
 ```
 
-### Embed a signing flow
+### Open a signature from your page
 
-Cross-border legal signing rides the same delivery layer as consent and approval.
-Mint a signing session server-side, then open it by its signing-slot reference:
+Your own site knows its signer: a tenant in their space, an employee in a portal. It can
+send them to sign an agreement your organisation has sent for signature, and learn how it
+ended. A signature opens **in a window** or **by redirect**. It is not offered in a frame:
+the signer must be signed in to Overturo as the person the agreement names.
+
+**The signer's reference.** Your server reads the agreement (`GET /api/v1/agreements/{id}`)
+and finds the signer among its `participants`: that entry's `id` is the reference, in the
+form `aparticipant_…`. Hand it to your page for the person you know. It is a pointer to a
+place in an agreement and opens nothing by itself.
 
 ```typescript
 const overturo = new Overturo({ publishableKey: "pk_live_..." });
 
-const signing = await overturo.signing.open({
-  signatureRef: "part_...", // this signer's slot in the agreement
-  container: "#signing-container",
-  mode: "embed", // or "popup" / "redirect"
-  onState: (payload) => {
-    // Signing progress + the assurance level being asked for.
-    // payload.kind_payload.required_assurance_level: "integrity_proof" | "advanced" | "qualified"
-  },
+// In a window (the default)
+await overturo.signing.open({
+  signatureRef, // from your server
   onComplete: (outcome) => {
-    // outcome.result: "signed" | "declined" | "countered"
+    // outcome.result: "signed" | "declined"
     // outcome.assuranceLevel: the level recorded (or null)
-    console.log("Signing outcome:", outcome.result);
+    show(outcome.result);
   },
-  onCancel: () => console.log("Signer dismissed the flow"),
-  onError: (error) => console.error("Error:", error),
+  onCancel: () => show("closed before deciding"),
+  onError: (error) => console.error(error),
 });
 
-signing.destroy();
+// By redirect
+await overturo.signing.open({
+  signatureRef,
+  mode: "redirect",
+  redirectUri: "https://yoursite.com/signed", // an address your application registered
+  state, // a value of yours, returned unchanged
+});
+
+// Back on https://yoursite.com/signed
+const back = overturo.signing.readReturn();
+if (back && back.state === state) show(back.result);
 ```
 
-The `<overturo-decision token="...">` custom element embeds a signing decision with
-**identical markup** to consent and approval — the kind is inferred server-side from
-the token; never declare it on the element.
+- **Check `state` first.** `back.state` is the value you passed to `open()`, unchanged.
+- **What your page hears is a hint for its screen.** There is no token to exchange. Your
+  server reads the decision with its own credential, `GET /api/v1/decisions/{token}`:
+  `outcome` (`signed` or `declined`), `completed_at`, `assurance_level` and the signer's
+  reference.
+- **After signing, the signer is back on your page.** Their copy of the agreement is in
+  their Overturo account; say so on your page.
+- **Refusals** come back as errors with a code: the agreement is not out for signature
+  (`signature_not_requested`), the signer has already decided (`signature_already_decided`,
+  with how), the return address is not one your application registered
+  (`return_address_not_registered`).
 
 ### CDN / Script tag
 

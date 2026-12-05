@@ -1,19 +1,25 @@
-// `signing` facade. `kind: "signature_request"` shim over the
-// decisions primitive, for cross-border legal signing. Mirrors the
-// approvals facade: three delivery modes, kind-guarded completion, `deadline`,
-// and an `onCounter` callback (signing carries no proposal payload). Assurance +
-// progress ride the STATE payload; there is no home-country field.
+// `signing` facade: a signature opened from an organisation's own page, by
+// its signer's reference, in a window or by redirect (234 D27).
+//
+// The call has been here since 1.1.0 and did not work until 1.11.0: the
+// interface refused the kind. It never offered what a signature cannot have:
+// a frame. A signer must be signed in as the person the agreement names, and
+// a frame on another site cannot count on that; asked for one, `open` says so
+// before any call.
+//
+// What a page hears (a window's message, a redirect's return) is a hint for
+// its screen. The organisation's server reads the decision itself.
 //
 
 import type { ApiClient } from "./api"
 import { DECISIONS_API_PATH } from "./constants"
-import type { Decisions } from "./decisions"
+import { readSignatureReturn, type Decisions } from "./decisions"
 import { OverturoValidationError } from "./errors"
 import type {
   DecisionMode,
   DecisionToken,
   DecisionsHandle,
-  SignatureStatePayload,
+  SignatureReturn,
   SigningNamespace,
   SigningOpenOptions,
 } from "./types"
@@ -31,7 +37,13 @@ export class SigningFacade implements SigningNamespace {
     if (!opts.signatureRef) {
       throw new OverturoValidationError("signatureRef is required")
     }
-    const mode = opts.mode ?? "embed"
+    const mode = opts.mode ?? "popup"
+    if (mode !== "popup" && mode !== "redirect") {
+      throw new OverturoValidationError('mode must be "popup" or "redirect": a signature is not offered in a frame')
+    }
+    if (mode === "redirect" && !opts.redirectUri) {
+      throw new OverturoValidationError('redirectUri is required for mode "redirect"')
+    }
     const session = await this.#decisions.createSession({
       kind: "signature_request",
       subjectRef: opts.signatureRef,
@@ -40,16 +52,6 @@ export class SigningFacade implements SigningNamespace {
       state: opts.state,
       redirectUri: opts.redirectUri,
     })
-    if (mode === "popup") {
-      return this.#decisions.popup({
-        token: session.token,
-        onComplete: (outcome) => {
-          if (outcome.kind === "signature_request") opts.onComplete?.(outcome)
-        },
-        onCancel: opts.onCancel,
-        onError: opts.onError,
-      })
-    }
     if (mode === "redirect") {
       const url = this.#decisions.url({ token: session.token, mode: "redirect" })
       window.location.href = url
@@ -59,21 +61,23 @@ export class SigningFacade implements SigningNamespace {
         destroy: async () => {},
       }
     }
-    return this.#decisions.embed({
+    return this.#decisions.popup({
       token: session.token,
-      container: opts.container,
-      style: opts.style,
-      loading: opts.loading,
-      onReady: opts.onReady,
-      onState: (_kind, payload) => opts.onState?.(payload as unknown as SignatureStatePayload),
       onComplete: (outcome) => {
         if (outcome.kind === "signature_request") opts.onComplete?.(outcome)
       },
       onCancel: opts.onCancel,
       onError: opts.onError,
-      onDeadline: opts.onDeadline,
-      onCounter: opts.onCounter,
     })
+  }
+
+  /**
+   * Reads the address a signature made by redirect came back on: the outcome
+   * and the `state` this page gave. Null when the address is not a
+   * signature's return. Check `state` before believing it.
+   */
+  readReturn(search?: string): SignatureReturn | null {
+    return readSignatureReturn(search)
   }
 
   url(opts: { signatureRef: string; mode?: DecisionMode }): string {

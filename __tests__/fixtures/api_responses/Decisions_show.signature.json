@@ -1,0 +1,34 @@
+{
+  "operationId": "Decisions_show",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/decisions/<TOKEN>",
+    "headers": {
+      "Authorization": "Bearer ovt_test_token",
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "decision": {
+        "session_token": "<TOKEN>",
+        "kind": "signature_request",
+        "mode": "redirect",
+        "status": "pending",
+        "deadline_at": null,
+        "expires_at": "2026-01-01T00:00:00Z",
+        "subject_ref": "<PREFIX_ID:1>",
+        "outcome": "signed",
+        "completed_at": "2026-01-01T00:00:00Z",
+        "assurance_level": "integrity_proof"
+      }
+    }
+  },
+  "document": "325f379350ee9174"
+}
