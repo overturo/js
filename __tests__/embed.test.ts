@@ -51,15 +51,16 @@ describe("createEmbed (v2)", () => {
     handle.destroy()
   })
 
-  it("does not set an `allow` attribute (popups is not a Permissions-Policy feature)", () => {
+  // 234 D17 (the device trial of 2026-12-06): the credential API is the
+  // frame's one Permissions-Policy feature; `popups` never was one.
+  it("delegates the credential API and nothing else in `allow`", () => {
     const handle = createEmbed("https://example.com", {
       sessionToken: "tok_abc",
       container,
     })
-    // Browsers warn "Unrecognized feature: 'popups'" — the popup
-    // permission for sandboxed iframes belongs in `sandbox`, not
-    // `allow`.
-    expect(handle.iframe.getAttribute("allow")).toBeNull()
+    // The popup permission for sandboxed iframes belongs in `sandbox`
+    // (browsers warn "Unrecognized feature: 'popups'" in `allow`).
+    expect(handle.iframe.getAttribute("allow")).toBe("digital-credentials-get")
     handle.destroy()
   })
 

@@ -9,7 +9,7 @@
 // Plan: Phase D.
 
 import { validate, type Envelope } from "../postmessage_v2"
-import { MESSAGE_TYPES_V2, isForeignEnvelope } from "../constants"
+import { FRAME_ALLOW, FRAME_SANDBOX, MESSAGE_TYPES_V2, isForeignEnvelope } from "../constants"
 import type { DecisionMode } from "../types"
 import { ElementBase } from "../element_base"
 import { withHostTheme, withLocale } from "../locale"
@@ -98,8 +98,10 @@ export class DecisionElement extends ElementBase {
     const iframe = document.createElement("iframe")
     iframe.src = url
     iframe.title = "Overturo decision form"
-    iframe.setAttribute("allow", "popups")
-    iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-same-origin allow-popups")
+    // The decision frame's settings (constants.ts). `popups` was never a
+    // Permissions-Policy feature: opening windows is the sandbox's.
+    iframe.setAttribute("allow", FRAME_ALLOW)
+    iframe.setAttribute("sandbox", FRAME_SANDBOX)
     iframe.style.cssText = "width:100%;min-height:400px;border:0;background:transparent;"
     if (themeAttr) iframe.dataset.theme = themeAttr
     const nonce = readCspNonce()

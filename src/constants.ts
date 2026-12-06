@@ -25,6 +25,23 @@ export const MESSAGE_TYPES_V2 = {
 
 export type MessageTypeV2 = (typeof MESSAGE_TYPES_V2)[keyof typeof MESSAGE_TYPES_V2]
 
+/**
+ * The decision frame's settings, the same on its three makers (the embed
+ * call, `decisions.embed`, `<overturo-decision>`).
+ *
+ * The sandbox is unchanged since 1.0: the device trial of 2026-12-06 (spec
+ * 234 D17) found that every phone tried opens its wallet from the frame
+ * under it, the frame's wallet link opening a new window (`allow-popups`).
+ * No token was needed beyond these.
+ *
+ * `allow` delegates the browser's credential API (the Digital Credentials
+ * API) to the frame: without it a frame on another site is refused the API
+ * (Chrome and Safari both), with it Chrome on Android reached a wallet from
+ * the frame. It is the frame's only Permissions-Policy feature.
+ */
+export const FRAME_SANDBOX = "allow-scripts allow-forms allow-same-origin allow-popups"
+export const FRAME_ALLOW = "digital-credentials-get"
+
 /** Default iframe styles for embed mode. */
 export const EMBED_DEFAULTS = {
   width: "100%",

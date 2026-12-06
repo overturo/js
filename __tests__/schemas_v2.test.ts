@@ -86,6 +86,19 @@ describe("postmessage v2 schemas", () => {
       })
   })
 
+  // 234 D17 — the wallet step's member of a consent STATE's kind payload:
+  // where the step stands and nothing else (a closed enum, optional).
+  it("consent STATE: kind_payload.wallet_proof is open | in_progress | complete only", async () => {
+    const { validate } = await import("../src/generated/postmessage-v2/consent/state.js")
+    const base = { from: "wallet_proof", to: "wallet_proof", step_index: 1, total_steps: 3 }
+    for (const value of ["open", "in_progress", "complete"]) {
+      expect(validate({ ...base, kind_payload: { wallet_proof: value } })).toBe(true)
+    }
+    expect(validate({ ...base, kind_payload: {} })).toBe(true)
+    expect(validate({ ...base, kind_payload: { wallet_proof: "failed" } })).toBe(false)
+    expect(validate({ ...base, kind_payload: { wallet_proof: "verified" } })).toBe(false)
+  })
+
   it("no schema mentions overturoid: (only overturo: in v2)", () => {
     allFiles.forEach((p) => {
       const raw = readFileSync(p, "utf-8")

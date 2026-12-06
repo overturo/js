@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.0] - 2026-12-06
+### Added
+- **A wallet proof is asked in the frame.** A consent flow that asks a proof from the person's wallet now walks in the frame (`mode: "embed"`, `decisions.embed`, `<overturo-decision>`) as in a window. While the frame shows the wallet step, `onState` receives `kind_payload.wallet_proof`: `open`, `in_progress` (a wallet has the request) or `complete`. Nothing else of the step is sent: a refusal or a failure looks like a person still on the step. The published STATE schema names the member as an optional closed enum.
+- **The frame may use the browser's credential API.** Every decision frame now carries `allow="digital-credentials-get"`, the one Permissions-Policy feature it delegates; without it a frame on another site is refused the API.
+### Changed
+- The three decision frames carry one set of settings (`FRAME_SANDBOX`, `FRAME_ALLOW` in the source). `<overturo-decision>` no longer sets `allow="popups"`, which was never a Permissions-Policy feature; opening a window stays the sandbox's `allow-popups`. The sandbox is unchanged: a device trial on iPhone and Android phones (Safari and Chrome) found that each opens its wallet from the frame under it.
+- Bundle baseline: the core entry is about 30 KB gzipped (ESM 30.0 KB, CJS 30.5 KB).
+
 ## [1.11.0] - 2026-12-05
 ### Added
 - **A signature opens from your own page.** `overturo.signing.open({ signatureRef })` opens a signer's signature in a window, and `mode: "redirect"` (with `redirectUri` and your own `state`) by redirect. `signatureRef` is the signer's reference: the `id` of that signer among the agreement's `participants`, which your server reads with the agreement. In a window, `onComplete` hears `signed` or `declined` and the window closes; a window closed with nothing heard is `onCancel`. By redirect the signer comes back to the address your application registered, and `overturo.signing.readReturn()` (also exported as `readSignatureReturn`) reads the outcome and your `state` there. Check `state` before believing it.

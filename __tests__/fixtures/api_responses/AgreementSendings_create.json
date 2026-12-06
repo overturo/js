@@ -1,0 +1,55 @@
+{
+  "operationId": "AgreementSendings_create",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/agreements/send_for_signature",
+    "headers": {
+      "Authorization": "Bearer ovt_test_token",
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    "body": {
+      "application_id": "<PREFIX_ID:1>",
+      "title": "Tenancy agreement, Les Glycines",
+      "text": "Between the landlord and the tenant.",
+      "terms": [
+        [
+          "Rent",
+          "€850"
+        ]
+      ],
+      "signers": [
+        {
+          "email": "corpus@example.com",
+          "given_name": "Camille",
+          "family_name": "Renaud"
+        }
+      ],
+      "tell_signers": false
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "agreement": {
+        "id": "<PREFIX_ID:2>",
+        "title": "Tenancy agreement, Les Glycines",
+        "status": "active",
+        "signature_status": "pending",
+        "signers": [
+          {
+            "reference": "<PREFIX_ID:3>",
+            "email": "corpus@example.com",
+            "decision_url": "https://example.com/URL_PLACEHOLDER"
+          }
+        ],
+        "already_asked": [],
+        "told_by": "organisation"
+      }
+    }
+  },
+  "document": "8e526321dfbd4fc2"
+}

@@ -1,4 +1,4 @@
-import { EMBED_DEFAULTS, MESSAGE_TYPES_V2 } from "./constants"
+import { EMBED_DEFAULTS, FRAME_ALLOW, FRAME_SANDBOX, MESSAGE_TYPES_V2 } from "./constants"
 import { resolveContainer, applyStyle } from "./dom"
 import { validate, type Envelope } from "./postmessage_v2"
 import type { EmbedHandle, EmbedOptions } from "./types"
@@ -32,9 +32,10 @@ export function createEmbed(baseUrl: string, options: EmbedOptions): EmbedHandle
 
   const iframe = document.createElement("iframe")
   iframe.src = embedUrl
-  // No `allow=` — `popups` is not a Permissions-Policy feature.
-  // Popup-opening is governed by sandbox's allow-popups below.
-  iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-same-origin allow-popups")
+  // The decision frame's settings (constants.ts): the credential API
+  // delegated, and the sandbox, whose allow-popups lets the wallet open.
+  iframe.setAttribute("allow", FRAME_ALLOW)
+  iframe.setAttribute("sandbox", FRAME_SANDBOX)
 
   applyStyle(iframe, { ...EMBED_DEFAULTS }, options.style)
 

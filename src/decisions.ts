@@ -12,6 +12,8 @@ import {
   DECISIONS_API_PATH,
   DECISIONS_FLOW_PATH,
   EMBED_DEFAULTS,
+  FRAME_ALLOW,
+  FRAME_SANDBOX,
   MESSAGE_TYPES_V2,
   POPUP_DEFAULTS,
   isForeignEnvelope,
@@ -209,12 +211,11 @@ export class Decisions implements DecisionsNamespace {
 
     const iframe = document.createElement("iframe")
     iframe.src = url
-    // No `allow=` attribute. Earlier versions set `allow="popups"`,
-    // but `popups` is not a Permissions-Policy feature (browsers
-    // warn "Unrecognized feature: 'popups'"). Popup-opening permission
-    // for sandboxed iframes is governed by `allow-popups` in `sandbox`,
-    // which we set below.
-    iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-same-origin allow-popups")
+    // The decision frame's settings (constants.ts). Earlier versions set
+    // `allow="popups"`, which is not a Permissions-Policy feature: opening
+    // windows is the sandbox's `allow-popups`.
+    iframe.setAttribute("allow", FRAME_ALLOW)
+    iframe.setAttribute("sandbox", FRAME_SANDBOX)
     applyStyle(iframe, { ...EMBED_DEFAULTS }, opts.style)
 
     const clearLoading = (): void => {

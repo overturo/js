@@ -1,0 +1,39 @@
+{
+  "operationId": "AgreementSendings_send_existing",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/agreements/<PREFIX_ID:1>/send_for_signature",
+    "headers": {
+      "Authorization": "Bearer ovt_test_token",
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    "body": {
+      "tell_signers": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "agreement": {
+        "id": "<PREFIX_ID:1>",
+        "title": "Tenancy agreement",
+        "status": "active",
+        "signature_status": "pending",
+        "signers": [
+          {
+            "reference": "<PREFIX_ID:2>",
+            "email": "corpus@example.com",
+            "decision_url": "https://example.com/URL_PLACEHOLDER"
+          }
+        ],
+        "already_asked": [],
+        "told_by": "organisation"
+      }
+    }
+  },
+  "document": "8e526321dfbd4fc2"
+}

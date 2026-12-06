@@ -45,6 +45,8 @@ describe("<overturo-decision> element", () => {
     expect(iframe).not.toBeNull()
     expect(iframe!.src).toContain("/decisions/ds_abc/embed")
     expect(iframe!.getAttribute("sandbox")).toBe("allow-scripts allow-forms allow-same-origin allow-popups")
+    // 234 D17 — the credential API delegated to the frame; `popups` is gone (never a Permissions-Policy feature).
+    expect(iframe!.getAttribute("allow")).toBe("digital-credentials-get")
   })
 
   it("renders an <a> click-to-open for mode=popup", () => {

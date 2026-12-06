@@ -1,5 +1,5 @@
 > **Release mirror.** This repository is a read-only snapshot of
-> `@overturo/js` 1.11.0, published from Overturo's main
+> `@overturo/js` 1.12.0, published from Overturo's main
 > development repository. Issues and pull requests are welcome here; accepted
 > changes are ported upstream and appear in the next release snapshot.
 > Security reports: see [SECURITY.md](./SECURITY.md).
@@ -243,7 +243,7 @@ if (back) {
 
 `redirectUri` is followed only when your application registered it (its origin is one of the application's allowed origins, or it is one of its redirect addresses). The address then carries `state`, `outcome` and, on a grant, `exchange_token`; a decline also carries `error=access_denied`. The token works once, for a few minutes.
 
-A flow with a step a frame cannot show, such as a proof from a wallet, is opened in a window or by redirect.
+A flow with a step a frame cannot show, such as a bank check, is opened in a window or by redirect. A proof from a wallet is asked in the frame too; while the frame asks it, the host page hears STATE with `kind_payload.wallet_proof` set to `open`, `in_progress` or `complete`, and nothing more. The frame the SDK makes carries `sandbox="allow-scripts allow-forms allow-same-origin allow-popups"` and `allow="digital-credentials-get"`. A frame you make yourself needs both: `allow-popups` lets the wallet open on the person's phone, and the permission lets the step use the browser's credential API.
 
 ### `overturo.exchange(params): Promise<ExchangeResult>`
 
