@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.12.1] - 2026-12-06
+### Fixed
+- The frames that `createEmbed` and `decisions.embed` make (the latter is what `consent.open({ mode: "embed" })` uses) have an accessible name, `title="Overturo decision form"`, as `<overturo-decision>`'s always had: a screen reader announced them as untitled. A host page may set its own, in its own language, on the frame the handle returns.
+
 ## [1.12.0] - 2026-12-06
 ### Added
 - **A wallet proof is asked in the frame.** A consent flow that asks a proof from the person's wallet now walks in the frame (`mode: "embed"`, `decisions.embed`, `<overturo-decision>`) as in a window. While the frame shows the wallet step, `onState` receives `kind_payload.wallet_proof`: `open`, `in_progress` (a wallet has the request) or `complete`. Nothing else of the step is sent: a refusal or a failure looks like a person still on the step. The published STATE schema names the member as an optional closed enum.

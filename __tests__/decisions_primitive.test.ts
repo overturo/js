@@ -151,6 +151,7 @@ describe("decisions primitive", () => {
       expect(iframe!.getAttribute("sandbox")).toBe("allow-scripts allow-forms allow-same-origin allow-popups")
       // 234 D17 — the credential API delegated to the frame, and nothing else.
       expect(iframe!.getAttribute("allow")).toBe("digital-credentials-get")
+      expect(iframe!.title).toBe("Overturo decision form")
     })
 
     it("destroy() removes the iframe and aborts the listener", async () => {

@@ -14,6 +14,7 @@ import {
   EMBED_DEFAULTS,
   FRAME_ALLOW,
   FRAME_SANDBOX,
+  FRAME_TITLE,
   MESSAGE_TYPES_V2,
   POPUP_DEFAULTS,
   isForeignEnvelope,
@@ -216,6 +217,8 @@ export class Decisions implements DecisionsNamespace {
     // windows is the sandbox's `allow-popups`.
     iframe.setAttribute("allow", FRAME_ALLOW)
     iframe.setAttribute("sandbox", FRAME_SANDBOX)
+    // Its accessible name; `<overturo-decision>` gave one and these did not.
+    iframe.title = FRAME_TITLE
     applyStyle(iframe, { ...EMBED_DEFAULTS }, opts.style)
 
     const clearLoading = (): void => {

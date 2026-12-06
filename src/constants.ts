@@ -42,6 +42,13 @@ export type MessageTypeV2 = (typeof MESSAGE_TYPES_V2)[keyof typeof MESSAGE_TYPES
 export const FRAME_SANDBOX = "allow-scripts allow-forms allow-same-origin allow-popups"
 export const FRAME_ALLOW = "digital-credentials-get"
 
+/**
+ * The frame's accessible name (WCAG 2.1, 4.1.2): what a screen reader
+ * announces for it. The three makers give the same one; a host page may set
+ * its own, in its own language, on the frame the handle returns.
+ */
+export const FRAME_TITLE = "Overturo decision form"
+
 /** Default iframe styles for embed mode. */
 export const EMBED_DEFAULTS = {
   width: "100%",

@@ -61,6 +61,8 @@ describe("createEmbed (v2)", () => {
     // The popup permission for sandboxed iframes belongs in `sandbox`
     // (browsers warn "Unrecognized feature: 'popups'" in `allow`).
     expect(handle.iframe.getAttribute("allow")).toBe("digital-credentials-get")
+    // Its accessible name (WCAG 2.1, 4.1.2), as <overturo-decision> gives.
+    expect(handle.iframe.title).toBe("Overturo decision form")
     handle.destroy()
   })
 

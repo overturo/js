@@ -1,4 +1,4 @@
-import { EMBED_DEFAULTS, FRAME_ALLOW, FRAME_SANDBOX, MESSAGE_TYPES_V2 } from "./constants"
+import { EMBED_DEFAULTS, FRAME_ALLOW, FRAME_SANDBOX, FRAME_TITLE, MESSAGE_TYPES_V2 } from "./constants"
 import { resolveContainer, applyStyle } from "./dom"
 import { validate, type Envelope } from "./postmessage_v2"
 import type { EmbedHandle, EmbedOptions } from "./types"
@@ -36,6 +36,7 @@ export function createEmbed(baseUrl: string, options: EmbedOptions): EmbedHandle
   // delegated, and the sandbox, whose allow-popups lets the wallet open.
   iframe.setAttribute("allow", FRAME_ALLOW)
   iframe.setAttribute("sandbox", FRAME_SANDBOX)
+  iframe.title = FRAME_TITLE
 
   applyStyle(iframe, { ...EMBED_DEFAULTS }, options.style)
 
