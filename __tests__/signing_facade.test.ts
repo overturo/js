@@ -3,7 +3,8 @@
 //
 // The interface's answers are the recorded ones (the corpus), where a
 // hand-written answer stood until 1.11.0: it described a frame the interface
-// has never offered for a signature.
+// did not offer for a signature until 1.13.0 (234 D30), and then only for a
+// signer marked to sign in one.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Overturo, readSignatureReturn } from "../src"
@@ -219,21 +220,66 @@ describe("signing facade", () => {
     })
   })
 
+  // 1.13.0 (234 D30) — a frame, for a signer the organisation marked to
+  // sign in one: the proof from their wallet stands for the sign-in there.
+  // The interface refuses it for any other signer (frame_not_offered).
   describe("in a frame", () => {
-    it("is refused before any call: a signature is not offered in one", async () => {
+    it("asks the interface for a frame told at this page's origin, and mounts it with the decision frame's settings", async () => {
       const container = document.createElement("div")
       document.body.appendChild(container)
 
-      await expect(client().signing.open({ signatureRef: REFERENCE, container, mode: "embed" })).rejects.toThrow(
-        /not offered in a frame/
-      )
-      expect(fetchMock).not.toHaveBeenCalled()
-      expect(container.querySelector("iframe")).toBeNull()
+      const handle = await client().signing.open({ signatureRef: REFERENCE, container, mode: "embed" })
+
+      expect(posted()).toMatchObject({
+        kind: "signature_request",
+        subject_ref: REFERENCE,
+        delivery_mode: "embed",
+        embed_origin: window.location.origin,
+      })
+      expect(handle.mode).toBe("embed")
+      const frame = container.querySelector("iframe") as HTMLIFrameElement
+      expect(frame).not.toBeNull()
+      expect(frame.src).toBe(`${FLOW}/decisions/${encodeURIComponent(TOKEN)}/embed`)
+      expect(frame.getAttribute("sandbox")).toBe("allow-scripts allow-forms allow-same-origin allow-popups")
+      expect(frame.getAttribute("allow")).toBe("digital-credentials-get")
+      expect(frame.title).not.toBe("")
+      expect(openSpy).not.toHaveBeenCalled()
+      await handle.destroy()
     })
 
-    it("refuses a capture as well", async () => {
+    it("hears signed from the frame", async () => {
+      const container = document.createElement("div")
+      document.body.appendChild(container)
+      const onComplete = vi.fn()
+      await client().signing.open({ signatureRef: REFERENCE, container, mode: "embed", onComplete })
+
+      tell("overturo:complete", {
+        outcome: "signed",
+        assurance_level: "integrity_proof",
+        completed_at: "2026-12-06T12:00:30.000Z",
+      })
+
+      expect(onComplete).toHaveBeenCalledWith({
+        kind: "signature_request",
+        result: "signed",
+        assuranceLevel: "integrity_proof",
+        completedAt: "2026-12-06T12:00:30.000Z",
+      })
+      // The frame's last page is where the signer downloads their copy: it
+      // stays until the page removes it.
+      expect(container.querySelector("iframe")).not.toBeNull()
+    })
+
+    it("needs a container, before any call", async () => {
+      await expect(client().signing.open({ signatureRef: REFERENCE, mode: "embed" })).rejects.toThrow(
+        /container is required/
+      )
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it("refuses a capture", async () => {
       await expect(client().signing.open({ signatureRef: REFERENCE, mode: "capture" })).rejects.toThrow(
-        /popup.*redirect/
+        /popup.*redirect.*embed/
       )
       expect(fetchMock).not.toHaveBeenCalled()
     })

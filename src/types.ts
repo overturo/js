@@ -970,9 +970,16 @@ export interface SigningOpenOptions {
    * person must still sign in as the signer the agreement names.
    */
   signatureRef: string
-  /** Not used: a signature opens in a window or by redirect. Kept so earlier code still compiles. */
+  /**
+   * Where the frame goes, for `embed` (required there). Since 1.13.0 a frame is
+   * offered for a signer the organisation marked to sign in one: the proof
+   * from their wallet stands for the sign-in there.
+   */
   container?: string | HTMLElement
-  /** `popup` (the default) or `redirect`. `embed` is refused before any call. */
+  /**
+   * `popup` (the default), `redirect`, or `embed` for a signer marked to sign
+   * in a frame (the interface refuses any other with `frame_not_offered`).
+   */
   mode?: DecisionMode
   /** The page's origin, where a window's outcome is told. Defaults to this page's. */
   embedOrigin?: string

@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "capturedAt": "2026-12-06T16:17:06.531Z",
+  "capturedAt": "2026-12-06T20:57:40.472Z",
   "measurements": [
     {
       "label": "ESM",
       "path": "dist/index.js",
-      "rawBytes": 189834,
-      "gzBytes": 30747
+      "rawBytes": 190954,
+      "gzBytes": 31027
     },
     {
       "label": "CJS",
       "path": "dist/index.cjs",
-      "rawBytes": 191730,
-      "gzBytes": 31278
+      "rawBytes": 192850,
+      "gzBytes": 31558
     },
     {
       "label": "FIELD-ESM",

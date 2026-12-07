@@ -26,9 +26,10 @@
         "subject_ref": "<PREFIX_ID:1>",
         "outcome": "signed",
         "completed_at": "2026-01-01T00:00:00Z",
-        "assurance_level": "integrity_proof"
+        "assurance_level": "integrity_proof",
+        "identified_by": "signed_in"
       }
     }
   },
-  "document": "8e526321dfbd4fc2"
+  "document": "0e8fba0596e966a9"
 }

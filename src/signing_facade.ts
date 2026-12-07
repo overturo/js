@@ -2,10 +2,14 @@
 // its signer's reference, in a window or by redirect (234 D27).
 //
 // The call has been here since 1.1.0 and did not work until 1.11.0: the
-// interface refused the kind. It never offered what a signature cannot have:
-// a frame. A signer must be signed in as the person the agreement names, and
-// a frame on another site cannot count on that; asked for one, `open` says so
-// before any call.
+// interface refused the kind. A signer must be signed in as the person the
+// agreement names, and a frame on another site cannot count on that.
+//
+// Since 1.13.0 (234 D30) a frame is offered for a signer the organisation
+// marked to sign in one: there, the proof from the signer's wallet, whose
+// name and date of birth must match the ones the organisation wrote, stands
+// for the sign-in. The interface refuses a frame for any other signer
+// (`frame_not_offered`). A frame needs a `container`.
 //
 // What a page hears (a window's message, a redirect's return) is a hint for
 // its screen. The organisation's server reads the decision itself.
@@ -20,6 +24,7 @@ import type {
   DecisionToken,
   DecisionsHandle,
   SignatureReturn,
+  SignatureStatePayload,
   SigningNamespace,
   SigningOpenOptions,
 } from "./types"
@@ -38,11 +43,14 @@ export class SigningFacade implements SigningNamespace {
       throw new OverturoValidationError("signatureRef is required")
     }
     const mode = opts.mode ?? "popup"
-    if (mode !== "popup" && mode !== "redirect") {
-      throw new OverturoValidationError('mode must be "popup" or "redirect": a signature is not offered in a frame')
+    if (mode !== "popup" && mode !== "redirect" && mode !== "embed") {
+      throw new OverturoValidationError('mode must be "popup", "redirect" or "embed"')
     }
     if (mode === "redirect" && !opts.redirectUri) {
       throw new OverturoValidationError('redirectUri is required for mode "redirect"')
+    }
+    if (mode === "embed" && !opts.container) {
+      throw new OverturoValidationError('container is required for mode "embed"')
     }
     const session = await this.#decisions.createSession({
       kind: "signature_request",
@@ -60,6 +68,27 @@ export class SigningFacade implements SigningNamespace {
         mode: "redirect",
         destroy: async () => {},
       }
+    }
+    if (mode === "embed") {
+      return this.#decisions.embed({
+        token: session.token,
+        // Checked above: a frame needs somewhere to go.
+        container: opts.container as string | HTMLElement,
+        style: opts.style,
+        loading: opts.loading,
+        onReady: opts.onReady,
+        // The frame's STATE, in the signature kind's shape (`signature/state.json`).
+        onState: (_kind, payload) => opts.onState?.(payload as unknown as SignatureStatePayload),
+        onComplete: (outcome) => {
+          if (outcome.kind === "signature_request") opts.onComplete?.(outcome)
+        },
+        onCancel: opts.onCancel,
+        onError: opts.onError,
+        onDeadline: opts.onDeadline,
+        // A frame stays once its outcome is heard: its last page is where the
+        // signer downloads their copy (they hold no account to find it
+        // again). The page removes it with the handle's destroy().
+      })
     }
     return this.#decisions.popup({
       token: session.token,

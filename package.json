@@ -1,6 +1,6 @@
 {
   "name": "@overturo/js",
-  "version": "1.12.1",
+  "version": "1.13.0",
   "description": "JavaScript SDK for Overturo decisions \u2014 consent, approval, signing, and trust-surface flows",
   "type": "module",
   "main": "./dist/index.cjs",

@@ -1,5 +1,5 @@
 > **Release mirror.** This repository is a read-only snapshot of
-> `@overturo/js` 1.12.1, published from Overturo's main
+> `@overturo/js` 1.13.0, published from Overturo's main
 > development repository. Issues and pull requests are welcome here; accepted
 > changes are ported upstream and appear in the next release snapshot.
 > Security reports: see [SECURITY.md](./SECURITY.md).
@@ -55,8 +55,9 @@ flow.destroy();
 
 Your own site knows its signer: a tenant in their space, an employee in a portal. It can
 send them to sign an agreement your organisation has sent for signature, and learn how it
-ended. A signature opens **in a window** or **by redirect**. It is not offered in a frame:
-the signer must be signed in to Overturo as the person the agreement names.
+ended. A signature opens **in a window** or **by redirect**, where the signer signs in to
+Overturo as the person the agreement names. It opens **in a frame** only for a signer your
+organisation marked to sign in one (see below).
 
 **The signer's reference.** Your server reads the agreement (`GET /api/v1/agreements/{id}`)
 and finds the signer among its `participants`: that entry's `id` is the reference, in the
@@ -89,7 +90,26 @@ await overturo.signing.open({
 // Back on https://yoursite.com/signed
 const back = overturo.signing.readReturn();
 if (back && back.state === state) show(back.result);
+
+// In a frame, for a signer marked to sign in one
+await overturo.signing.open({
+  signatureRef,
+  mode: "embed",
+  container: "#signature",
+  onComplete: (outcome) => show(outcome.result),
+});
 ```
+
+**In a frame.** A frame on another site does not carry the signer's sign-in. When your
+organisation writes the signer's name and date of birth and marks them to sign in a frame,
+the signer proves who they are from their digital identity wallet inside the frame. They
+can sign or decline only when the name and the date of birth the wallet shows match the
+ones you wrote; a proof that does not match signs nothing. The frame offers integrity-proof
+signatures only, and the signer downloads their copy there: the frame stays after
+`onComplete` so they can, and your page removes it with the handle's `destroy()` when it
+moves on. The decision's read says how
+the signer was identified (`identified_by`: `signed_in` or `wallet_in_frame`). Any other
+signer is refused a frame (`frame_not_offered`).
 
 - **Check `state` first.** `back.state` is the value you passed to `open()`, unchanged.
 - **What your page hears is a hint for its screen.** There is no token to exchange. Your
@@ -101,7 +121,8 @@ if (back && back.state === state) show(back.result);
 - **Refusals** come back as errors with a code: the agreement is not out for signature
   (`signature_not_requested`), the signer has already decided (`signature_already_decided`,
   with how), the return address is not one your application registered
-  (`return_address_not_registered`).
+  (`return_address_not_registered`), the signer is not marked to sign in a frame
+  (`frame_not_offered`).
 
 ### CDN / Script tag
 

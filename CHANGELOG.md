@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.13.0] - 2026-12-06
+### Added
+- **A signature in a frame.** `overturo.signing.open({ signatureRef, mode: "embed", container })` opens a signer's signature in a frame, for a signer the organisation marked to sign in one. A frame on another site does not carry the signer's sign-in: there, the signer proves who they are from their digital identity wallet, and can sign or decline only when the name and the date of birth the wallet shows match the ones the organisation wrote. The frame offers integrity-proof signatures only, and the signer downloads their copy in it, so the frame stays after `onComplete`: remove it with the handle's `destroy()` when your page moves on. `onComplete` hears `signed` or `declined`; `onState` receives the frame's STATE. The interface refuses a frame for any other signer (`frame_not_offered`).
+### Changed
+- `signing.open` no longer refuses `mode: "embed"` before the call; it needs a `container` there. A capture is still refused before any call.
+- The decision's read says how a signer was identified: `identified_by`, `signed_in` or `wallet_in_frame`.
+- Bundle baseline: the core entry is about 31 KB gzipped (ESM 30.3 KB, CJS 30.8 KB).
+
 ## [1.12.1] - 2026-12-06
 ### Fixed
 - The frames that `createEmbed` and `decisions.embed` make (the latter is what `consent.open({ mode: "embed" })` uses) have an accessible name, `title="Overturo decision form"`, as `<overturo-decision>`'s always had: a screen reader announced them as untitled. A host page may set its own, in its own language, on the frame the handle returns.
